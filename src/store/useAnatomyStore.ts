@@ -190,6 +190,9 @@ interface AnatomyState {
   lastVisibleSkinOpacity: number;
   /** Show / hide the skin (hidden by default on load). */
   toggleSkin: () => void;
+  /** Modesty mode: underwear covers the genital skin (on by default). */
+  modestyMode: boolean;
+  toggleModesty: () => void;
 
   // ─── Skeletal System (Phase 1) ──────────────────────────────────
   selectedBoneId: string | null;
@@ -1000,6 +1003,8 @@ export const useAnatomyStore = create<AnatomyState>((set) => ({
     set((s) => (s.skinOpacity > 0.005
       ? { skinOpacity: 0 }
       : { skinOpacity: s.lastVisibleSkinOpacity })),
+  modestyMode: true,
+  toggleModesty: () => set((s) => ({ modestyMode: !s.modestyMode })),
 
   // ─── Skeletal System State ────────────────────────────────────
   selectedBoneId: null,

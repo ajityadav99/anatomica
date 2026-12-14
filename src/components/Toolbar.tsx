@@ -11,6 +11,7 @@ import {
   Scan,
   Eye,
   EyeOff,
+  Shirt,
   HeartPulse,
   Wind,
   Utensils,
@@ -38,6 +39,9 @@ export default function Toolbar() {
   const setSkinOpacity = useAnatomyStore((s) => s.setSkinOpacity);
   const toggleSkin = useAnatomyStore((s) => s.toggleSkin);
   const skinVisible = skinOpacity > 0.005;
+  const modestyMode = useAnatomyStore((s) => s.modestyMode);
+  const toggleModesty = useAnatomyStore((s) => s.toggleModesty);
+  const isMale = useAnatomyStore((s) => s.gender) === 'male';
   const heartbeatEnabled = useAnatomyStore((s) => s.heartbeatEnabled);
   const setHeartbeatEnabled = useAnatomyStore((s) => s.setHeartbeatEnabled);
   const setBloodFlowEnabled = useAnatomyStore((s) => s.setBloodFlowEnabled);
@@ -269,6 +273,22 @@ export default function Toolbar() {
         {skinVisible ? <Eye size={14} /> : <EyeOff size={14} />}
         Skin
       </button>
+      {/* Modesty toggle (male skin): underwear on by default */}
+      {isMale && (
+        <button
+          onClick={toggleModesty}
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+            modestyMode
+              ? 'bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 shadow-[0_0_10px_rgba(6,182,212,0.15)]'
+              : 'text-gray-400 hover:text-white hover:bg-[#1e293b] border border-transparent'
+          } ${skinVisible ? '' : 'opacity-50'}`}
+          title={modestyMode ? 'Remove underwear (show genital skin)' : 'Put underwear back on'}
+          aria-pressed={modestyMode}
+        >
+          <Shirt size={14} />
+          Underwear
+        </button>
+      )}
       <div className="flex items-center gap-2 px-2" title="Skin opacity (drag to adjust)">
         <input
           type="range"

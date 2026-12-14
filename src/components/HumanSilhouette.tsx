@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import { useLoader, useFrame } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
+import { attachDracoLoader } from './dracoLoader';
+import { AT_SCALE, AT_POSITION } from './anatomicaTransforms';
 
 /**
  * ANATOMICA — Human Body Skin Layer (v4 — High-Quality GLB)
@@ -26,7 +28,14 @@ import { useAnatomyStore } from '@/store/useAnatomyStore';
  *
  * ALIGNMENT
  * ─────────
- * VH_M_Skin.glb is in a normalised ≈±1 coordinate space.
+ * MALE (v5): /models/skin/male.glb is built by tools/preprocess-skin.mjs
+ * from Z-Anatomy's "Regions of human body" surface — the same cadaver as
+ * the skeleton and muscles — so it uses the shared AT transform and fits
+ * exactly. It carries three meshes: `skin`, `genitals` and `underwear`.
+ * Modesty mode (store.modestyMode, on by default) shows the underwear and
+ * hides the genital skin.
+ *
+ * FEMALE (legacy): VH_F_Skin.glb is in a normalised ≈±1 coordinate space.
  * To align with the Anatomica skeleton (cm, Y-up, pelvis at Y≈0):
  *   scaleX = 78.6  (arms slightly compressed to match skeleton pose)
  *   scaleY = 92.5  (height-matched with 3% padding)
@@ -48,7 +57,7 @@ export const RENDER_ORDER = {
 
 // ─── SKIN MODEL URLS ────────────────────────────────────────────────
 const SKIN_URLS = {
-  male: '/models/VH_M_Skin.glb',
+  male: '/models/skin/male.glb',
   female: '/models/VH_F_Skin.glb',
 } as const;
 
@@ -61,10 +70,9 @@ interface SkinTransform {
 
 const SKIN_TRANSFORM: Record<'male' | 'female', SkinTransform> = {
   male: {
-    // VH_M_Skin normalised bounds: X[−0.524,0.523] Y[−0.915,0.915] Z[−0.161,0.156]
-    // Skeleton Anatomica bounds:   X[−32.3,32.5]  Y[−86.7,77.5]   Z[−11.6,12.6]
-    scale: [78.6, 92.5, 101.7],
-    offset: [0.1, -4.6, 0.7],
+    // Z-Anatomy surface in metres — same transform as every other system.
+    scale: AT_SCALE,
+    offset: AT_POSITION,
   },
   female: {
     // VH_F_Skin normalised bounds: X[−0.490,0.478] Y[−0.795,0.872] Z[−0.223,0.107]
@@ -111,6 +119,16 @@ function createSkinMaterials() {
   return { glass, edge };
 }
 
+// Plain matte fabric for the modesty underwear.
+function createUnderwearMaterial() {
+  return new THREE.MeshStandardMaterial({
+    color: new THREE.Color('#2b3a55'),
+    roughness: 0.95,
+    metalness: 0.0,
+    side: THREE.DoubleSide,
+  });
+}
+
 // ─── SKIN MODEL COMPONENT ───────────────────────────────────────────
 
 function SkinModel({
@@ -127,7 +145,11 @@ function SkinModel({
   const edgeMaterialRef = useRef<THREE.MeshPhysicalMaterial | null>(null);
   // Load failures are handled by the ModelErrorBoundary in Viewport3D.
   // (useLoader's 4th argument is an onProgress callback, not onError.)
-  const gltf = useLoader(GLTFLoader, url);
+  const gltf = useLoader(GLTFLoader, url, attachDracoLoader);
+  const underwearMaterial = useMemo(() => createUnderwearMaterial(), []);
+  // Meshes toggled by modesty mode (only present in the male Z-Anatomy skin).
+  const underwearRef = useRef<THREE.Object3D[]>([]);
+  const genitalRef = useRef<THREE.Object3D[]>([]);
 
   const { glassMaterial, edgeMaterial } = useMemo(() => {
     const { glass, edge } = createSkinMaterials();
@@ -147,23 +169,36 @@ function SkinModel({
     scene.scale.set(sx, sy, sz);
     scene.position.set(ox, oy, oz);
 
+    underwearRef.current = [];
+    genitalRef.current = [];
     scene.traverse((child) => {
       if (child instanceof THREE.Mesh) {
-        child.material = glassMaterial;
         child.castShadow = false;
         child.receiveShadow = false;
-        child.renderOrder = RENDER_ORDER.SKIN_GLASS;
+        if (child.name === 'underwear') {
+          child.material = underwearMaterial;
+          child.renderOrder = RENDER_ORDER.SKIN_EDGE - 1;
+          underwearRef.current.push(child);
+        } else {
+          child.material = glassMaterial;
+          child.renderOrder = RENDER_ORDER.SKIN_GLASS;
+          if (child.name === 'genitals') genitalRef.current.push(child);
+        }
       }
     });
 
-    // Edge glow shell — slightly larger, back-face only
+    // Edge glow shell — slightly larger, back-face only (no underwear)
     const edgeScene = scene.clone(true);
+    const edgeUnderwear: THREE.Object3D[] = [];
     edgeScene.traverse((child) => {
       if (child instanceof THREE.Mesh) {
+        if (child.name === 'underwear') { edgeUnderwear.push(child); return; }
         child.material = edgeMaterial;
         child.renderOrder = RENDER_ORDER.SKIN_EDGE;
+        if (child.name === 'genitals') genitalRef.current.push(child);
       }
     });
+    edgeUnderwear.forEach((m) => m.removeFromParent());
     edgeScene.scale.set(sx * 1.003, sy * 1.003, sz * 1.003);
 
     // Replace children
@@ -172,11 +207,13 @@ function SkinModel({
     }
     groupRef.current.add(scene);
     groupRef.current.add(edgeScene);
-  }, [gltf, glassMaterial, edgeMaterial, transform]);
+  }, [gltf, glassMaterial, edgeMaterial, underwearMaterial, transform]);
 
   // ── Dynamic opacity from store (0 → 1 maps to fully invisible → fully opaque) ──
   useFrame(() => {
-    const skinOpacity = useAnatomyStore.getState().skinOpacity;
+    const { skinOpacity, modestyMode } = useAnatomyStore.getState();
+    for (const m of underwearRef.current) m.visible = modestyMode;
+    for (const m of genitalRef.current) m.visible = !modestyMode;
     const glass = glassMaterialRef.current;
     const edge = edgeMaterialRef.current;
     if (!glass || !edge || !groupRef.current) return;
@@ -354,7 +391,7 @@ export default function HumanSilhouette() {
   const maleStatus = useModelStatus('male');
   const femaleStatus = useModelStatus('female');
 
-  const feetY = -90;
+  const feetY = AT_POSITION[1]; // Z-Anatomy soles sit at y = 0 before the AT offset
 
   return (
     <group>
