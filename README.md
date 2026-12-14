@@ -6,6 +6,16 @@ Runs in any modern desktop browser, nothing to install. The first load downloads
 
 Anatomica is a browser-based 3D human anatomy atlas. Learners can rotate, isolate and explore the whole body one system at a time. All 13 organ systems are placed in a single shared coordinate frame, so they fit together like the real body: bones sit inside muscles, vessels run along bones, organs sit in their cavities. The goal is to make anatomy understandable for students (NEET / pre-med level) with no special software, just a web browser.
 
+## Demo
+
+Short clips recorded from the running app (5 seconds each, looping).
+
+| Rotate the body | Skin fades in over the muscles | Heartbeat and blood flow |
+|:---:|:---:|:---:|
+| ![The body rotating with translucent skin over the skeleton](docs/demos/turntable.gif) | ![Skin opacity raised over the muscular system](docs/demos/skin-layers.gif) | ![Cardiovascular system with the heart beating and blood flowing](docs/demos/heartbeat.gif) |
+| **Breathing** | **Peristalsis** | |
+| ![Lungs inflating and deflating](docs/demos/breathing.gif) | ![Digestive tract with peristalsis](docs/demos/peristalsis.gif) | **[Open the live app →](https://anatomica-three.vercel.app)** |
+
 ## Screenshots
 
 | Skeletal | Muscular | Cardiovascular | Nervous |
