@@ -1,6 +1,6 @@
 # Anatomica: Interactive 3D Human Anatomy Platform
 
-**Live demo:** LIVE_DEMO_URL
+**Live demo:** [anatomica-three.vercel.app](https://anatomica-three.vercel.app) (first load downloads the 3D models, so allow 10-20 seconds)
 
 Anatomica is a browser-based 3D human anatomy atlas. Learners can rotate, isolate and explore the whole body one system at a time. All 13 organ systems are placed in a single shared coordinate frame, so they fit together like the real body: bones sit inside muscles, vessels run along bones, organs sit in their cavities. The goal is to make anatomy understandable for students (NEET / pre-med level) with no special software, just a web browser.
 
