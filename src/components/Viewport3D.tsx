@@ -140,7 +140,12 @@ export default function Viewport3D() {
           <ModelErrorBoundary name="FasciaSystem"><FasciaSystem /></ModelErrorBoundary>
 
           {/* Environment map for glass-like reflections on the body */}
-          <Environment preset="city" environmentIntensity={0.3} />
+          {/* Self-hosted copy of drei's "city" preset (Poly Haven, CC0), so the
+              scene never depends on a third-party CDN; wrapped so a failed
+              download only drops reflections instead of blanking the scene. */}
+          <ModelErrorBoundary name="Environment">
+            <Environment files="/hdri/potsdamer_platz_1k.hdr" environmentIntensity={0.3} />
+          </ModelErrorBoundary>
 
           {/* Fog for depth atmosphere */}
           <fog attach="fog" args={['#0a0e1a', 400, 700]} />
