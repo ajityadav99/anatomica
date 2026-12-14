@@ -14,7 +14,7 @@ Anatomica is a browser-based 3D human anatomy atlas. Learners can rotate, isolat
 - **Hover tooltips, search, hide, isolate:** browse each system as a grouped list and show only the parts you want.
 - **Physiology animations:** heartbeat with oxygenated and deoxygenated blood flow, breathing, peristalsis that moves a food bolus through the gut, and sweat-gland activity.
 - **Microscopic insets:** nephron, neuron and synapse, and alveolar gas exchange.
-- **X-ray mode and skin opacity slider** to see inside the body.
+- **Skin toggle, opacity slider and X-ray mode** to see inside the body. The skin starts hidden so the anatomy is visible straight away.
 - **Learn mode:** guided lessons that move the camera and highlight structures, plus quizzes.
 - **Male / female body** toggle, camera presets, and keyboard shortcuts.
 

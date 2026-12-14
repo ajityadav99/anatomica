@@ -186,6 +186,10 @@ interface AnatomyState {
   /** Skin opacity: 0 = fully transparent (invisible), 1 = fully opaque */
   skinOpacity: number;
   setSkinOpacity: (v: number) => void;
+  /** Last non-zero opacity, restored when the skin is toggled back on. */
+  lastVisibleSkinOpacity: number;
+  /** Show / hide the skin (hidden by default on load). */
+  toggleSkin: () => void;
 
   // ─── Skeletal System (Phase 1) ──────────────────────────────────
   selectedBoneId: string | null;
@@ -982,8 +986,20 @@ export const useAnatomyStore = create<AnatomyState>((set) => ({
   setShowShortcutsHelp: (v) => set({ showShortcutsHelp: v }),
 
   // ─── Skin / Silhouette State ──────────────────────────────────
-  skinOpacity: 0.3,
-  setSkinOpacity: (v) => set({ skinOpacity: Math.max(0, Math.min(1, v)) }),
+  // Skin starts hidden so the anatomy underneath is visible right away;
+  // the toolbar "Skin" button (or the slider) brings it back.
+  skinOpacity: 0,
+  lastVisibleSkinOpacity: 0.3,
+  setSkinOpacity: (v) => {
+    const clamped = Math.max(0, Math.min(1, v));
+    set(clamped > 0.005
+      ? { skinOpacity: clamped, lastVisibleSkinOpacity: clamped }
+      : { skinOpacity: clamped });
+  },
+  toggleSkin: () =>
+    set((s) => (s.skinOpacity > 0.005
+      ? { skinOpacity: 0 }
+      : { skinOpacity: s.lastVisibleSkinOpacity })),
 
   // ─── Skeletal System State ────────────────────────────────────
   selectedBoneId: null,

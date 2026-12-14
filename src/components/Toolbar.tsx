@@ -10,6 +10,7 @@ import {
   User,
   Scan,
   Eye,
+  EyeOff,
   HeartPulse,
   Wind,
   Utensils,
@@ -35,6 +36,8 @@ export default function Toolbar() {
   const toggleXrayMode = useAnatomyStore((s) => s.toggleXrayMode);
   const skinOpacity = useAnatomyStore((s) => s.skinOpacity);
   const setSkinOpacity = useAnatomyStore((s) => s.setSkinOpacity);
+  const toggleSkin = useAnatomyStore((s) => s.toggleSkin);
+  const skinVisible = skinOpacity > 0.005;
   const heartbeatEnabled = useAnatomyStore((s) => s.heartbeatEnabled);
   const setHeartbeatEnabled = useAnatomyStore((s) => s.setHeartbeatEnabled);
   const setBloodFlowEnabled = useAnatomyStore((s) => s.setBloodFlowEnabled);
@@ -252,9 +255,21 @@ export default function Toolbar() {
 
       <div className="h-8 w-px bg-[#1e293b] mx-1" />
 
-      {/* Skin opacity slider */}
+      {/* Skin show/hide toggle + opacity slider. Skin is hidden by default. */}
+      <button
+        onClick={toggleSkin}
+        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+          skinVisible
+            ? 'bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 shadow-[0_0_10px_rgba(6,182,212,0.15)]'
+            : 'text-gray-400 hover:text-white hover:bg-[#1e293b] border border-transparent'
+        }`}
+        title={skinVisible ? 'Hide skin' : 'Show skin'}
+        aria-pressed={skinVisible}
+      >
+        {skinVisible ? <Eye size={14} /> : <EyeOff size={14} />}
+        Skin
+      </button>
       <div className="flex items-center gap-2 px-2" title="Skin opacity (drag to adjust)">
-        <Eye size={14} className="text-gray-400 flex-shrink-0" />
         <input
           type="range"
           min={0}
