@@ -1,4 +1,4 @@
-# Male skin (skin/male.glb) — attribution
+# Skin (skin/male.glb, skin/female.glb) — attribution
 
 Z-Anatomy open-source 3D anatomical atlas, licensed CC BY-SA 4.0.
 
@@ -14,7 +14,10 @@ Z-Anatomy open-source 3D anatomical atlas, licensed CC BY-SA 4.0.
 - Body-region surface meshes merged into one skin mesh; hair and label
   markers removed; region seams welded.
 - The urogenital region kept as a separate `genitals` mesh.
-- A simple `underwear` mesh derived from the hip/groin skin (offset outward,
+- female.glb: the same surface with smooth outward shaping (breasts, hips,
+  buttocks) and a simplified, smoothed genital surface. Z-Anatomy has one
+  (male) body, and Anatomica uses that skeleton for both sexes.
+- A simple `underwear` mesh (female: brief + bandeau top) derived from the hip/groin skin (offset outward,
   smoothed over the genital area). This derived mesh is shared under the
   same CC BY-SA 4.0 license.
 

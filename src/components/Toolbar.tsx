@@ -41,7 +41,6 @@ export default function Toolbar() {
   const skinVisible = skinOpacity > 0.005;
   const modestyMode = useAnatomyStore((s) => s.modestyMode);
   const toggleModesty = useAnatomyStore((s) => s.toggleModesty);
-  const isMale = useAnatomyStore((s) => s.gender) === 'male';
   const heartbeatEnabled = useAnatomyStore((s) => s.heartbeatEnabled);
   const setHeartbeatEnabled = useAnatomyStore((s) => s.setHeartbeatEnabled);
   const setBloodFlowEnabled = useAnatomyStore((s) => s.setBloodFlowEnabled);
@@ -273,8 +272,8 @@ export default function Toolbar() {
         {skinVisible ? <Eye size={14} /> : <EyeOff size={14} />}
         Skin
       </button>
-      {/* Modesty toggle (male skin): underwear on by default */}
-      {isMale && (
+      {/* Modesty toggle: underwear on by default */}
+      {(
         <button
           onClick={toggleModesty}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${

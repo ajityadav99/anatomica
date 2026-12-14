@@ -15,7 +15,7 @@ Anatomica is a browser-based 3D human anatomy atlas. Learners can rotate, isolat
 - **Physiology animations:** heartbeat with oxygenated and deoxygenated blood flow, breathing, peristalsis that moves a food bolus through the gut, and sweat-gland activity.
 - **Microscopic insets:** nephron, neuron and synapse, and alveolar gas exchange.
 - **Skin toggle, opacity slider and X-ray mode** to see inside the body. The skin starts hidden so the anatomy is visible straight away.
-- **Anatomically fitted male skin** built from the same body scan as the skeleton and muscles, with a modesty **Underwear** toggle (on by default).
+- **Anatomically fitted male and female skin** built from the same body scan as the skeleton and muscles (the female form is shaped from it), with a modesty **Underwear** toggle (on by default).
 - **Learn mode:** guided lessons that move the camera and highlight structures, plus quizzes.
 - **Male / female body** toggle, camera presets, and keyboard shortcuts.
 
@@ -72,8 +72,7 @@ The **3D models** come from open datasets and keep their original licenses. See 
 | Skeletal, cardiovascular, respiratory, digestive, nervous, lymphatic, urinary, endocrine and others | [Z-Anatomy](https://www.z-anatomy.com/) | CC BY-SA 4.0 |
 | Muscles, articular (joints) | [AnatomyTOOL Open3Dmodel](https://anatomytool.org/open3dmodel-about) (LUMC and partners) | CC BY-SA 4.0 |
 | Female pelvis / reproductive | University of Maastricht 3D Female Pelvis ([paper](https://doi.org/10.1002/ca.23508)) | CC BY-NC-SA 4.0 |
-| Male skin (incl. derived underwear) | [Z-Anatomy](https://www.z-anatomy.com/) "Regions of human body" | CC BY-SA 4.0 |
-| Female body skin | [HuBMAP CCF 3D Reference Library](https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html) | CC BY 4.0 |
+| Male and female skin (incl. derived female shape and underwear) | [Z-Anatomy](https://www.z-anatomy.com/) "Regions of human body" | CC BY-SA 4.0 |
 | Environment lighting (HDRI) | [Poly Haven](https://polyhaven.com/) via pmndrs/drei-assets | CC0 |
 | Nephron | Novsred on [Sketchfab](https://sketchfab.com/3d-models/free-nephron-3d-model-c945a7258923402ea1d10fe9463840cc) | CC BY 4.0 |
 | Neuron | Versal on [Sketchfab](https://sketchfab.com/3d-models/neuron-d40557a1e4154267b78117433bc51296) | CC BY 4.0 |

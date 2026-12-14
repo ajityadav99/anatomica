@@ -9,11 +9,9 @@ import { attachDracoLoader } from './dracoLoader';
 import { AT_SCALE, AT_POSITION } from './anatomicaTransforms';
 
 /**
- * ANATOMICA — Human Body Skin Layer (v4 — High-Quality GLB)
+ * ANATOMICA — Human Body Skin Layer (v5 — Z-Anatomy fitted skin)
  *
  * Renders the body as a translucent "skin" envelope around the skeleton.
- * Uses the high-quality VH_M/F_Skin.glb models with optimised non-uniform
- * scaling to align with the BP3D skeleton in Anatomica coordinate space.
  *
  * MATERIAL
  * ────────
@@ -28,19 +26,13 @@ import { AT_SCALE, AT_POSITION } from './anatomicaTransforms';
  *
  * ALIGNMENT
  * ─────────
- * MALE (v5): /models/skin/male.glb is built by tools/preprocess-skin.mjs
- * from Z-Anatomy's "Regions of human body" surface — the same cadaver as
- * the skeleton and muscles — so it uses the shared AT transform and fits
- * exactly. It carries three meshes: `skin`, `genitals` and `underwear`.
- * Modesty mode (store.modestyMode, on by default) shows the underwear and
- * hides the genital skin.
- *
- * FEMALE (legacy): VH_F_Skin.glb is in a normalised ≈±1 coordinate space.
- * To align with the Anatomica skeleton (cm, Y-up, pelvis at Y≈0):
- *   scaleX = 78.6  (arms slightly compressed to match skeleton pose)
- *   scaleY = 92.5  (height-matched with 3% padding)
- *   scaleZ = 101.7 (depth expanded for rib-cage coverage)
- *   offset = [0.1, −4.6, 0.7]  (centre-aligns with skeleton)
+ * Both skins (v5) are built by tools/preprocess-skin.mjs from Z-Anatomy's
+ * "Regions of human body" surface — the same cadaver as the skeleton and
+ * muscles — so they use the shared AT transform and fit exactly. The female
+ * skin is the same surface with smooth outward shaping (breasts, hips) and a
+ * simplified genital surface. Each GLB carries three meshes: `skin`,
+ * `genitals` and `underwear`. Modesty mode (store.modestyMode, on by
+ * default) shows the underwear and hides the genital skin.
  *
  * Depth integration:
  *   - Internal systems: renderOrder 0, depthWrite true
@@ -58,11 +50,11 @@ export const RENDER_ORDER = {
 // ─── SKIN MODEL URLS ────────────────────────────────────────────────
 const SKIN_URLS = {
   male: '/models/skin/male.glb',
-  female: '/models/VH_F_Skin.glb',
+  female: '/models/skin/female.glb',
 } as const;
 
 // ─── ALIGNMENT PARAMETERS ───────────────────────────────────────────
-// Derived from bounding-box analysis of VH_M/F_Skin.glb vs skeleton.
+// Z-Anatomy surfaces in metres — same transform as every other system.
 interface SkinTransform {
   scale: [number, number, number];
   offset: [number, number, number];
@@ -75,10 +67,8 @@ const SKIN_TRANSFORM: Record<'male' | 'female', SkinTransform> = {
     offset: AT_POSITION,
   },
   female: {
-    // VH_F_Skin normalised bounds: X[−0.490,0.478] Y[−0.795,0.872] Z[−0.223,0.107]
-    // Shorter, narrower, deeper pelvis offset
-    scale: [86.3, 101.5, 111.7],
-    offset: [0.6, -8.5, 6.9],
+    scale: AT_SCALE,
+    offset: AT_POSITION,
   },
 };
 
