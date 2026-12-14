@@ -31,7 +31,7 @@ import { AT_SCALE, AT_POSITION } from './anatomicaTransforms';
  * muscles — so they use the shared AT transform and fit exactly. The female
  * skin is the same surface with smooth outward shaping (breasts, hips) and a
  * simplified genital surface. Each GLB carries three meshes: `skin`,
- * `genitals` and `underwear`. Modesty mode (store.modestyMode, on by
+ * `genitals` and `underwear` (vertex-coloured fabric + trim). Modesty mode (store.modestyMode, on by
  * default) shows the underwear and hides the genital skin.
  *
  * Depth integration:
@@ -109,12 +109,17 @@ function createSkinMaterials() {
   return { glass, edge };
 }
 
-// Plain matte fabric for the modesty underwear.
+// Modesty underwear: see-through tinted fabric (anatomy underneath stays
+// visible) with a lighter, more solid trim along the waistband and hems.
+// Colour and alpha come from the mesh's vertex colours (preprocess-skin.mjs).
 function createUnderwearMaterial() {
   return new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#2b3a55'),
-    roughness: 0.95,
+    color: 0xffffff,
+    vertexColors: true,
+    roughness: 0.8,
     metalness: 0.0,
+    transparent: true,
+    depthWrite: false,
     side: THREE.DoubleSide,
   });
 }
@@ -167,7 +172,7 @@ function SkinModel({
         child.receiveShadow = false;
         if (child.name === 'underwear') {
           child.material = underwearMaterial;
-          child.renderOrder = RENDER_ORDER.SKIN_EDGE - 1;
+          child.renderOrder = RENDER_ORDER.SKIN_GLASS + 1; // drawn over the skin glass
           underwearRef.current.push(child);
         } else {
           child.material = glassMaterial;

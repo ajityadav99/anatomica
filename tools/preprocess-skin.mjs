@@ -297,6 +297,40 @@ function shrinkWrap(geo, { freeKeys = new Set(), pouch = 0 } = {}) {
   return geo;
 }
 
+// Colour a garment: tinted see-through fabric, with a lighter, more opaque
+// trim band along its openings (waistband, leg hems, bandeau edges).
+// Writes a vec4 `color` attribute (RGB + alpha); width is cm along the surface.
+const FABRIC = [0.36, 0.48, 0.71, 0.4];
+const TRIM = [0.79, 0.85, 0.94, 0.88];
+function paintTrim(geo, widthAt) {
+  const pos = geo.attributes.position;
+  const n = pos.count;
+  const { neighbours, boundary } = adjacency(geo);
+  const dist = new Float32Array(n).fill(Infinity);
+  const width = new Float32Array(n);
+  const queue = [];
+  for (let i = 0; i < n; i++) if (boundary[i]) { dist[i] = 0; width[i] = widthAt(pos.getX(i), pos.getY(i), pos.getZ(i)); queue.push(i); }
+  const v = new THREE.Vector3(), w = new THREE.Vector3();
+  for (let q = 0; q < queue.length; q++) { // label-correcting shortest paths
+    const i = queue[q];
+    v.fromBufferAttribute(pos, i);
+    for (const j of neighbours[i]) {
+      const d = dist[i] + v.distanceTo(w.fromBufferAttribute(pos, j));
+      if (d < dist[j] && d < 4) { dist[j] = d; width[j] = width[i]; queue.push(j); }
+    }
+  }
+  const col = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) {
+    const t = 1 - smoothstep(width[i] - 0.25, width[i] + 0.25, dist[i]);
+    for (let k = 0; k < 4; k++) col[i * 4 + k] = FABRIC[k] + (TRIM[k] - FABRIC[k]) * t;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 4));
+  return geo;
+}
+
+// Waistband 1.8 cm, bandeau edges 1.3 cm, leg hems 0.8 cm.
+const trimWidth = (x, y) => (y > 110 ? 1.3 : y > 90 ? 1.8 : 0.8);
+
 // ── Build one body ─────────────────────────────────────────────────────
 function buildBody(sex) {
   const female = sex === 'female';
@@ -332,6 +366,7 @@ function buildBody(sex) {
       .filter((g) => g.attributes.position.count > 0));
     garments.push(shrinkWrap(top));
   }
+  for (const g of garments) paintTrim(g, trimWidth);
   const underwear = garments.length > 1 ? mergeGeometries(garments, false) : brief;
   return { skin, genitals, underwear };
 }
@@ -351,7 +386,9 @@ for (const sex of ['male', 'female']) {
     const bb = new THREE.Box3().setFromBufferAttribute(g.attributes.position);
     console.log(`${sex.padEnd(6)} ${name.padEnd(10)} verts ${g.attributes.position.count}  tris ${g.index.count / 3}  x ${bb.min.x.toFixed(1)}..${bb.max.x.toFixed(1)}  y ${bb.min.y.toFixed(1)}..${bb.max.y.toFixed(1)}  z ${bb.min.z.toFixed(1)}..${bb.max.z.toFixed(1)} cm`);
     const p = Float32Array.from(g.attributes.position.array, (v) => v / 100);
-    const prim = doc.createPrimitive()
+    const prim = doc.createPrimitive();
+    if (g.attributes.color) prim.setAttribute('COLOR_0', doc.createAccessor().setType('VEC4').setArray(Float32Array.from(g.attributes.color.array)).setBuffer(gbuf));
+    prim
       .setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(p).setBuffer(gbuf))
       .setAttribute('NORMAL', doc.createAccessor().setType('VEC3').setArray(Float32Array.from(g.attributes.normal.array)).setBuffer(gbuf))
       .setIndices(doc.createAccessor().setType('SCALAR').setArray(Uint32Array.from(g.index.array)).setBuffer(gbuf));
