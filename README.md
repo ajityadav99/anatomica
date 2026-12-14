@@ -1,11 +1,20 @@
 # Anatomica: Interactive 3D Human Anatomy Platform
 
-**Live demo:** [anatomica-three.vercel.app](https://anatomica-three.vercel.app) (first load downloads the 3D models, so allow 10-20 seconds)
+### 👉 Try it live: **[https://anatomica-three.vercel.app](https://anatomica-three.vercel.app)**
+
+Runs in any modern desktop browser, nothing to install. The first load downloads the 3D models, so allow 10-20 seconds.
 
 Anatomica is a browser-based 3D human anatomy atlas. Learners can rotate, isolate and explore the whole body one system at a time. All 13 organ systems are placed in a single shared coordinate frame, so they fit together like the real body: bones sit inside muscles, vessels run along bones, organs sit in their cavities. The goal is to make anatomy understandable for students (NEET / pre-med level) with no special software, just a web browser.
 
-![Skeletal system](docs/screenshots/skeletal.jpg)
-![Cardiovascular system with animated blood flow](docs/screenshots/cardiovascular.jpg)
+## Screenshots
+
+| Skeletal | Muscular | Cardiovascular | Nervous |
+|:---:|:---:|:---:|:---:|
+| ![Skeletal system](docs/screenshots/skeletal.jpg) | ![Muscular system](docs/screenshots/muscular.jpg) | ![Cardiovascular system with arteries and veins](docs/screenshots/cardiovascular.jpg) | ![Nervous system](docs/screenshots/nervous.jpg) |
+| **Respiratory** | **Digestive** | **Male skin** | **Female skin** |
+| ![Respiratory system](docs/screenshots/respiratory.jpg) | ![Digestive system](docs/screenshots/digestive.jpg) | ![Translucent male skin over the skeleton](docs/screenshots/skin-male.jpg) | ![Translucent female skin over the skeleton](docs/screenshots/skin-female.jpg) |
+
+Each system can be shown alone or combined with others; the skin screenshots have the optional underwear turned on.
 
 ## Features
 
@@ -14,8 +23,8 @@ Anatomica is a browser-based 3D human anatomy atlas. Learners can rotate, isolat
 - **Hover tooltips, search, hide, isolate:** browse each system as a grouped list and show only the parts you want.
 - **Physiology animations:** heartbeat with oxygenated and deoxygenated blood flow, breathing, peristalsis that moves a food bolus through the gut, and sweat-gland activity.
 - **Microscopic insets:** nephron, neuron and synapse, and alveolar gas exchange.
-- **Skin toggle, opacity slider and X-ray mode** to see inside the body. The skin starts hidden so the anatomy is visible straight away.
-- **Anatomically fitted male and female skin** built from the same body scan as the skeleton and muscles (the female form is shaped from it), with a modesty **Underwear** toggle (on by default).
+- **Skin toggle, opacity slider and X-ray mode** to see inside the body. The skin starts as a translucent layer, so the anatomy underneath is visible straight away.
+- **Anatomically fitted male and female skin** built from the same body scan as the skeleton and muscles (the female form is shaped from it), with an optional **Underwear** toggle: see-through fabric with a trim, off by default.
 - **Learn mode:** guided lessons that move the camera and highlight structures, plus quizzes.
 - **Male / female body** toggle, camera presets, and keyboard shortcuts.
 

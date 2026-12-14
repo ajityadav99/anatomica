@@ -188,9 +188,9 @@ interface AnatomyState {
   setSkinOpacity: (v: number) => void;
   /** Last non-zero opacity, restored when the skin is toggled back on. */
   lastVisibleSkinOpacity: number;
-  /** Show / hide the skin (hidden by default on load). */
+  /** Show / hide the skin (visible by default on load). */
   toggleSkin: () => void;
-  /** Modesty mode: underwear covers the genital skin (on by default). */
+  /** Modesty mode: underwear covers the genital skin (off by default). */
   modestyMode: boolean;
   toggleModesty: () => void;
 
@@ -989,9 +989,9 @@ export const useAnatomyStore = create<AnatomyState>((set) => ({
   setShowShortcutsHelp: (v) => set({ showShortcutsHelp: v }),
 
   // ─── Skin / Silhouette State ──────────────────────────────────
-  // Skin starts hidden so the anatomy underneath is visible right away;
-  // the toolbar "Skin" button (or the slider) brings it back.
-  skinOpacity: 0,
+  // Skin starts visible at 30% (translucent, anatomy shows through);
+  // the toolbar "Skin" button hides it. Underwear starts off.
+  skinOpacity: 0.3,
   lastVisibleSkinOpacity: 0.3,
   setSkinOpacity: (v) => {
     const clamped = Math.max(0, Math.min(1, v));
@@ -1003,7 +1003,7 @@ export const useAnatomyStore = create<AnatomyState>((set) => ({
     set((s) => (s.skinOpacity > 0.005
       ? { skinOpacity: 0 }
       : { skinOpacity: s.lastVisibleSkinOpacity })),
-  modestyMode: true,
+  modestyMode: false,
   toggleModesty: () => set((s) => ({ modestyMode: !s.modestyMode })),
 
   // ─── Skeletal System State ────────────────────────────────────

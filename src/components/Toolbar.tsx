@@ -258,7 +258,7 @@ export default function Toolbar() {
 
       <div className="h-8 w-px bg-[#1e293b] mx-1" />
 
-      {/* Skin show/hide toggle + opacity slider. Skin is hidden by default. */}
+      {/* Skin show/hide toggle + opacity slider. Skin is visible by default. */}
       <button
         onClick={toggleSkin}
         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
@@ -272,7 +272,7 @@ export default function Toolbar() {
         {skinVisible ? <Eye size={14} /> : <EyeOff size={14} />}
         Skin
       </button>
-      {/* Modesty toggle: underwear on by default */}
+      {/* Modesty toggle: underwear off by default */}
       {(
         <button
           onClick={toggleModesty}
@@ -281,7 +281,7 @@ export default function Toolbar() {
               ? 'bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 shadow-[0_0_10px_rgba(6,182,212,0.15)]'
               : 'text-gray-400 hover:text-white hover:bg-[#1e293b] border border-transparent'
           } ${skinVisible ? '' : 'opacity-50'}`}
-          title={modestyMode ? 'Remove underwear (show genital skin)' : 'Put underwear back on'}
+          title={modestyMode ? 'Remove underwear' : 'Put on underwear'}
           aria-pressed={modestyMode}
         >
           <Shirt size={14} />

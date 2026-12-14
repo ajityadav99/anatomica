@@ -31,7 +31,7 @@ import { AT_SCALE, AT_POSITION } from './anatomicaTransforms';
  * muscles — so they use the shared AT transform and fit exactly. The female
  * skin is the same surface with smooth outward shaping (breasts, hips) and a
  * simplified genital surface. Each GLB carries three meshes: `skin`,
- * `genitals` and `underwear` (vertex-coloured fabric + trim). Modesty mode (store.modestyMode, on by
+ * `genitals` and `underwear` (vertex-coloured fabric + trim). Modesty mode (store.modestyMode, off by
  * default) shows the underwear and hides the genital skin.
  *
  * Depth integration:
