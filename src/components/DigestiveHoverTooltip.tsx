@@ -1,0 +1,77 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import { useAnatomyStore } from '@/store/useAnatomyStore';
+import {
+  getDigestiveById,
+  prettifyDigestiveSlug,
+  getDigestiveSide,
+} from '@/data/digestiveMetadata';
+
+/**
+ * DigestiveHoverTooltip — follows the mouse cursor showing the name of
+ * the digestive mesh under the pointer. Mirrors RespiratoryHoverTooltip
+ * but pulls from the digestive store + metadata.
+ *
+ * When the hovered slug exists in the curated catalogue the panel shows
+ * the curated display name + region/type. For uncurated meshes we fall
+ * back to a prettified slug so the user always sees a readable label
+ * even for the long tail of un-annotated mesentery / serosa folds.
+ */
+export default function DigestiveHoverTooltip() {
+  const hoveredId = useAnatomyStore((s) => s.hoveredDigestiveId);
+  const digestiveEnabled = useAnatomyStore(
+    (s) => s.systems.find((sys) => sys.id === 'digestive')?.enabled ?? false,
+  );
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+
+  const data = useMemo(() => {
+    if (!hoveredId) return null;
+    const curated = getDigestiveById(hoveredId);
+    if (curated) {
+      return {
+        name: curated.name,
+        sub: `${curated.region} · ${curated.type.replace(/_/g, ' ')}`,
+        curated: true,
+      };
+    }
+    const side = getDigestiveSide(hoveredId);
+    const sideLabel =
+      side === 'right' ? 'right side' : side === 'left' ? 'left side' : '';
+    return {
+      name: prettifyDigestiveSlug(hoveredId),
+      sub: sideLabel,
+      curated: false,
+    };
+  }, [hoveredId]);
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      setMousePos({ x: e.clientX, y: e.clientY });
+    };
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
+
+  if (!digestiveEnabled || !data) return null;
+
+  return (
+    <div
+      className="fixed z-50 pointer-events-none px-3 py-2 bg-[#1a2235]/95 backdrop-blur-sm border border-amber-500/30 rounded-lg shadow-xl"
+      style={{
+        left: mousePos.x + 16,
+        top: mousePos.y + 16,
+      }}
+    >
+      <p className="text-amber-200 text-xs font-semibold">{data.name}</p>
+      {data.sub && (
+        <p className="text-gray-500 text-[10px] mt-0.5 capitalize">{data.sub}</p>
+      )}
+      {!data.curated && (
+        <p className="text-gray-600 text-[9px] italic mt-0.5">
+          (auto-named — click for details)
+        </p>
+      )}
+    </div>
+  );
+}

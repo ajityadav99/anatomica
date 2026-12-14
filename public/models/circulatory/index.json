@@ -1,0 +1,4083 @@
+{
+  "source": "Z-Anatomy CardioVascular41.fbx (PC-Version branch)",
+  "upstream": "https://github.com/LluisV/Z-Anatomy/blob/PC-Version/Resources/Models/FBX/CardioVascular41.fbx",
+  "license": "CC BY-SA 4.0",
+  "worldFrame": "meters, Y-up, sacrum at y≈0.923 (same as Z-Anatomy MuscularSystem100.fbx)",
+  "generated": "2026-04-28T10:22:41.606Z",
+  "regions": {
+    "heart": {
+      "file": "heart.glb",
+      "count": 29,
+      "meshes": [
+        {
+          "name": "Right atrium",
+          "group": "Heart - heart",
+          "sourceGroup": "Heart.g",
+          "side": "center"
+        },
+        {
+          "name": "Right ventricle",
+          "group": "Heart - heart",
+          "sourceGroup": "Heart.g",
+          "side": "center"
+        },
+        {
+          "name": "Inferior papillary muscle of right ventricle",
+          "group": "Heart - heart",
+          "sourceGroup": "Heart.g",
+          "side": "center"
+        },
+        {
+          "name": "Anterior papillary muscle of right ventricle",
+          "group": "Heart - heart",
+          "sourceGroup": "Heart.g",
+          "side": "center"
+        },
+        {
+          "name": "Septal papillary muscle of right ventricle",
+          "group": "Heart - heart",
+          "sourceGroup": "Heart.g",
+          "side": "center"
+        },
+        {
+          "name": "Left atrium",
+          "group": "Heart - heart",
+          "sourceGroup": "Heart.g",
+          "side": "center"
+        },
+        {
+          "name": "Left ventricle",
+          "group": "Heart - heart",
+          "sourceGroup": "Heart.g",
+          "side": "center"
+        },
+        {
+          "name": "Inferior papillary muscle of left ventricle",
+          "group": "Heart - heart",
+          "sourceGroup": "Heart.g",
+          "side": "center"
+        },
+        {
+          "name": "Left coronary leaflet",
+          "group": "Heart - heart",
+          "sourceGroup": "Heart.g",
+          "side": "center"
+        },
+        {
+          "name": "Non-coronary leaflet",
+          "group": "Heart - heart",
+          "sourceGroup": "Heart.g",
+          "side": "center"
+        },
+        {
+          "name": "Right coronary leaflet",
+          "group": "Heart - heart",
+          "sourceGroup": "Heart.g",
+          "side": "center"
+        },
+        {
+          "name": "Anterior semilunar leaflet of pulmonary valve",
+          "group": "Heart - heart",
+          "sourceGroup": "Heart.g",
+          "side": "center"
+        },
+        {
+          "name": "Left semilunar leaflet of pulmonary valve",
+          "group": "Heart - heart",
+          "sourceGroup": "Heart.g",
+          "side": "center"
+        },
+        {
+          "name": "Right semilunar leaflet of pulmonary valve",
+          "group": "Heart - heart",
+          "sourceGroup": "Heart.g",
+          "side": "center"
+        },
+        {
+          "name": "Inferior leaflet of right atrioventricular valve",
+          "group": "Heart - heart",
+          "sourceGroup": "Heart.g",
+          "side": "center"
+        },
+        {
+          "name": "Septal leaflet of right atrioventricular valve",
+          "group": "Heart - heart",
+          "sourceGroup": "Heart.g",
+          "side": "center"
+        },
+        {
+          "name": "Posterior leaflet of left atrioventricular valve",
+          "group": "Heart - heart",
+          "sourceGroup": "Heart.g",
+          "side": "center"
+        },
+        {
+          "name": "Right coronary artery",
+          "group": "Coronary - heart",
+          "sourceGroup": "Arteries of heart.g",
+          "side": "center"
+        },
+        {
+          "name": "Right inferolateral branch of right coronary artery",
+          "group": "Coronary - heart",
+          "sourceGroup": "Arteries of heart.g",
+          "side": "center"
+        },
+        {
+          "name": "Left coronary artery",
+          "group": "Coronary - heart",
+          "sourceGroup": "Arteries of heart.g",
+          "side": "center"
+        },
+        {
+          "name": "Circumflex artery of heart",
+          "group": "Coronary - heart",
+          "sourceGroup": "Arteries of heart.g",
+          "side": "center"
+        },
+        {
+          "name": "Anterior interventricular artery",
+          "group": "Coronary - heart",
+          "sourceGroup": "Arteries of heart.g",
+          "side": "center"
+        },
+        {
+          "name": "Septal branches of anterior interventricular artery",
+          "group": "Coronary - heart",
+          "sourceGroup": "Arteries of heart.g",
+          "side": "center"
+        },
+        {
+          "name": "Coronary sinus",
+          "group": "Coronary - heart",
+          "sourceGroup": "Cardiac veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Great cardiac vein",
+          "group": "Coronary - heart",
+          "sourceGroup": "Cardiac veins.g",
+          "side": "center"
+        },
+        {
+          "name": "????????",
+          "group": "Coronary - heart",
+          "sourceGroup": "Cardiac veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Middle cardiac vein",
+          "group": "Coronary - heart",
+          "sourceGroup": "Cardiac veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Inferior vein of left ventricle (//Posterior '')",
+          "group": "Coronary - heart",
+          "sourceGroup": "Cardiac veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Inferior vein of left ventricle",
+          "group": "Coronary - heart",
+          "sourceGroup": "Cardiac veins.g",
+          "side": "center"
+        }
+      ]
+    },
+    "arteries": {
+      "file": "arteries.glb",
+      "count": 421,
+      "meshes": [
+        {
+          "name": "Right common carotid artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "External carotid artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Ascending pharyngeal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Facial artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Superior labial artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Angular artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Inferior labial artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Submental artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Occipital artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Superficial temporal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Frontal branch of superficial temporal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Transverse facial artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Maxillary artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Inferior alveolar artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Mylohyoid branch of inferior alveolar artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Mental branch of inferior alveolar artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Middle meningeal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Accessory branch of middle meningeal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Posterior deep temporal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Posterior superior alveolar artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Artery of pterygoid canal.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "?x.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Posterior lateral nasal branches of sphenopalatine artery..r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Anterior deep temporal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Buccal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Descending palatine artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Greater palatine artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Posterior septal branches of sphenopalatine artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Infra-orbital artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Internal carotid artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Ophthalmic artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Central retinal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Short posterior ciliary arteries.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Long posterior ciliary arteries.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Anterior ethmoidal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Anterior septal branches of anterior ethmoidal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Posterior ethmoidal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Septal branches of posterior ethmoidal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Lacrimal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Supra-orbital artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Supratrochlear artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Middle cerebral artery (M1-segment).r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Proximal lateral striate branches.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Distal lateral striate branches.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Insular branches of middle cerebral artery (M2).r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Anterior temporal branch.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Prefrontal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Lateral frontobasal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Artery of precentral sulcus.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Middle cerebral artery (M3-segment).r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Temporal branches of middle cerebral artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Posterior temporal branch.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Temporo-occipital branch.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Branch to angular gyrus.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Posterior parietal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Artery of central sulcus.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Postcentral arterial branch.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Parietal branches of middle cerebral artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Anterior cerebral artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Callosomarginal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Frontal branches of callosomarginal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Pericallosal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Orbitofrontal branches of anterior cerebral artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Anterior cerebral artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Callosomarginal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Frontal branches of callosomarginal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Pericallosal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Orbitofrontal branches of anterior cerebral artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Right subclavian artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Vertebral artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Basilar artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Anterior inferior cerebellar artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Anterior inferior cerebellar artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Lateral pontine branches of basilar artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Medial pontine branches of basilar artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Lateral pontine branches of basilar artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Medial pontine branches of basilar artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Posterior cerebral artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Medial occipital artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Lateral occipital artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Parieto-occipital artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Posterior cerebral artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Lateral occipital artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Medial occipital artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Parieto-occipital artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Superior cerebellar artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Superior cerebellar artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Posterior inferior cerebellar artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Internal thoracic artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Superior epigastric artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Musculophrenic artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Thyrocervical trunk.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Inferior thyroid artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Suprascapular artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Transverse cervical artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "(Deep branch of transverse cervical artery).r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "(Superficial branch of transverse cervical artery).r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Costocervical trunk.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Deep cervical artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Supreme intercostal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "First posterior intercostal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Second posterior intercostal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Axillary artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Thoraco-acromial artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Pectoral branches of thoraco-acromial artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Lateral thoracic artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Brachial artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Deep brachial artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Radial collateral artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Middle collateral artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Radial artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Dorsal carpal anastomosis.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Dorsal metacarpal arteries.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Dorsal digital arteries of hand.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Deep palmar arch.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Palmar metacarpal arteries.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Palmar carpal branch of radial artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Ulnar artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "(Ulnar recurrent artery).r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Superficial palmar arch.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Common palmar digital arteries.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Proper palmar digital arteries.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Dorsal carpal branch of ulnar artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Common interosseous artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Recurrent interosseous artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Posterior interosseous artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Superior ulnar collateral artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Inferior ulnar collateral artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Anterior circumflex humeral artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Posterior circumflex humeral artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Subscapular artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Thoracodorsal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Circumflex scapular artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Left common carotid artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "External carotid artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Ascending pharyngeal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Facial artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Superior labial artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Angular artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Inferior labial artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Submental artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Occipital artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Superficial temporal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Transverse facial artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Frontal branch of superficial temporal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Maxillary artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Inferior alveolar artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Mental branch of inferior alveolar artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Mylohyoid branch of inferior alveolar artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Middle meningeal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Accessory branch of middle meningeal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Posterior deep temporal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Posterior superior alveolar artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Artery of pterygoid canal.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "?x.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Posterior lateral nasal branches of sphenopalatine artery..l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Anterior deep temporal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Buccal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Infra-orbital artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Posterior septal branches of sphenopalatine artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Descending palatine artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Greater palatine artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Internal carotid artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Ophthalmic artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Central retinal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Short posterior ciliary arteries.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Long posterior ciliary arteries.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Anterior ethmoidal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Anterior septal branches of anterior ethmoidal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Posterior ethmoidal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Septal branches of posterior ethmoidal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Lacrimal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Supra-orbital artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Supratrochlear artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Middle cerebral artery (M1-segment).l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Proximal lateral striate branches.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Distal lateral striate branches.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Insular branches of middle cerebral artery (M2-segment).l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Anterior temporal branch.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Prefrontal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Lateral frontobasal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Artery of precentral sulcus.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Middle cerebral artery (M3 segment).l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Temporal branches of middle cerebral artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Posterior temporal branch.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Temporo-occipital branch.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Branch to angular gyrus.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Posterior parietal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Artery of central sulcus.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Postcentral arterial branch.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Parietal branches of middle cerebral artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Left subclavian artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Vertebral artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Posterior inferior cerebellar artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Internal thoracic artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Musculophrenic artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Superior epigastric artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Thyrocervical trunk.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Inferior thyroid artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Suprascapular artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Transverse cervical artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "(Deep branch of transverse cervical artery).l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "(Superficial branch of transverse cervical artery).l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Costocervical trunk.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Deep cervical artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Supreme intercostal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "First posterior intercostal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Second posterior intercostal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Axillary artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Thoraco-acromial artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Pectoral branches of thoraco-acromial artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Lateral thoracic artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Brachial artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Deep brachial artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Radial collateral artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Middle collateral artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Radial artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Dorsal carpal anastomosis.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Dorsal metacarpal arteries.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Dorsal digital arteries of hand.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Deep palmar arch.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Palmar metacarpal arteries.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Palmar carpal branch of radial artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Ulnar artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "(Ulnar recurrent artery).l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Superficial palmar arch.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Common palmar digital arteries.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Proper palmar digital arteries.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Dorsal carpal branch of ulnar artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Common interosseous artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Recurrent interosseous artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Posterior interosseous artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Superior ulnar collateral artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Inferior ulnar collateral artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Anterior circumflex humeral artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Posterior circumflex humeral artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Subscapular artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Thoracodorsal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Circumflex scapular artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Femoral artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Deep femoral artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Medial circumflex femoral artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Lateral circumflex femoral artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Descending branch of lateral circumflex femoral artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Perforating femoral arteries.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Popliteal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Anterior tibial artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Dorsalis pedis artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Arcuate artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Dorsal metatarsal arteries.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Dorsal digital arteries of foot.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Deep plantar artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Lateral tarsal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Posterior tibial artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Fibular artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Calcaneal branches of fibular artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Medial plantar artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Superficial branch of medial plantar artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Lateral plantar artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Plantar arch.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Plantar metatarsal arteries.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Common plantar digital arteries.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Proper plantar digital arteries.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Perforating branches of plantar metatarsal arteries.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Calcaneal branches of posterior tibial artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Superior medial genicular artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Inferior medial genicular artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Inferior lateral genicular artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Middle genicular artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Superior lateral genicular artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Patellar anastomosis.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Superficial epigastric artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Superficial external pudendal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Deep external pudendal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Femoral artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Deep femoral artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Medial circumflex femoral artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Lateral circumflex femoral artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Descending branch of lateral circumflex femoral artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Perforating femoral arteries.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Popliteal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Anterior tibial artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Dorsalis pedis artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Arcuate artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Dorsal metatarsal arteries.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Dorsal digital arteries of foot.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Deep plantar artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Lateral tarsal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Posterior tibial artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Fibular artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Calcaneal branches of fibular artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Medial plantar artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Superficial branch of medial plantar artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Lateral plantar artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Plantar arch.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Plantar metatarsal arteries.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Common plantar digital arteries.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Proper plantar digital arteries.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Perforating branches of plantar metatarsal arteries.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Calcaneal branches of posterior tibial artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Superior medial genicular artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Inferior medial genicular artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Inferior lateral genicular artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Middle genicular artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Superior lateral genicular artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Patellar anastomosis.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Superficial epigastric artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Superficial external pudendal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Deep external pudendal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Anterior spinal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Anterior spinal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Anterior communicating artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Posterior communicating artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Posterior communicating artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Aortic arch",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Brachiocephalic trunk",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Thoracic aorta",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Posterior intercostal arteries.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Posterior intercostal arteries.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Subcostal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Subcostal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Superior phrenic arteries",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Abdominal aorta",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Inferior phrenic artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Lumbar arteries.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Lumbar arteries.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Superior mesenteric artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Ileocolic artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Colic branch of ileocolic artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Ileal branch of ileocolic artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Appendicular artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Marginal artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Right colic artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Inferior pancreaticoduodenal artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Anterior inferior pancreaticoduodenal artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Middle colic artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Coeliac trunk",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Splenic artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Left gastric artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Common hepatic artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Proper hepatic artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Gastroduodenal artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Right renal artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Inferior suprarenal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Anterior branch of renal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Posterior branch of renal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Intrarenal arteries of right kidney",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Left renal artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Inferior suprarenal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Anterior branch of renal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Posterior branch of renal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Intrarenal arteries of left kidney",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Right testicular artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Inferior mesenteric artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Left colic artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Descending branch of left colic artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Ascending branch of left colic artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Sigmoid arteries",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Superior anorectal artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Left testicular artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Ascending aorta",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Median sacral artery",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Common iliac artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Internal iliac artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Posterior division of internal iliac artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Superior gluteal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Iliolumbar artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Iliacus branch of iliolumbar artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Spinal branch of iliolumbar artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Lumbar branch of iliolumbar artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Anterior division of internal iliac artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Inferior gluteal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Internal pudendal artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Dorsal artery of penis.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Deep artery of penis.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Obturator artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Obturator artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "External iliac artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Inferior epigastric artery.r",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "right"
+        },
+        {
+          "name": "Common iliac artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Internal iliac artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Posterior division of internal iliac artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Superior gluteal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Iliolumbar artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Iliacus branch of iliolumbar artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Spinal branch of iliolumbar artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Lumbar branch of iliolumbar artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Anterior division of internal iliac artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Inferior gluteal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Internal pudendal artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Deep artery of penis.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Dorsal artery of penis.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "External iliac artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Inferior epigastric artery.l",
+          "group": "Systemic - arteries",
+          "sourceGroup": "Systemic arteries.g",
+          "side": "left"
+        },
+        {
+          "name": "Pulmonary trunk",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Bifurcation of pulmonary trunk",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Left pulmonary artery",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Superior lingular artery of left lung",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Inferior lingular artery of left lung",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Apical segmental artery of left lung",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Posterior segmental artery of left lung",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Anterior segmental artery of left lung",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Superior segmental artery of left lung",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Lateral basal segmental artery of left lung",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Posterior basal segmental artery of left lung",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Medial basal segmental artery of left lung",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Anterior basal segmental artery of left lung",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Right pulmonary artery",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Superior lobar artery of right lung",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Apical segmental artery of right lung",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Anterior segmental artery of right lung",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Posterior segmental artery of right lung",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Middle lobar artery of right lung",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Medial segmental artery of right lung",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Lateral segmental artery of right lung",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Inferior lobar artery of right lung",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Posterior basal segmental artery of right lung",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Lateral basal segmental artery of right lung",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Anterior basal segmental artery of right lung",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Medial basal segmental artery of right lung",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        },
+        {
+          "name": "Superior segmental artery of right lung",
+          "group": "Pulmonary - arteries",
+          "sourceGroup": "Pulmonary arteries.g",
+          "side": "center"
+        }
+      ]
+    },
+    "veins": {
+      "file": "veins.glb",
+      "count": 226,
+      "meshes": [
+        {
+          "name": "Superior vena cava",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Azygos vein",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Accessory hemi-azygos vein",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Hemi-azygos vein",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Left ascending lumbar vein",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Left subcostal vein",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Right ascending lumbar vein",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Right superior phrenic vein",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Right subcostal vein",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Right superior intercostal vein",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Right brachiocephalic vein",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Vertebral vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Occipital vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Internal thoracic veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Superior epigastric veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Musculophrenic veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Left brachiocephalic vein",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Vertebral vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Occipital vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Internal thoracic veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Musculophrenic veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Superior epigastric veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Left superior intercostal vein",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Internal jugular vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Superior thyroid vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Lingual vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Common facial vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Facial vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Angular vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Submental vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Inferior labial veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Superior labial vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Anterior division of retromandibular vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Retromandibular vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Superficial temporal veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Maxillary veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Internal jugular vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Superior thyroid vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Lingual vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Common facial vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Facial vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Angular vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Submental vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Inferior labial veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Superior labial vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Anterior division of retromandibular vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Retromandibular vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Superficial temporal veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Maxillary veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Left subclavian vein",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "External jugular vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Posterior division of retromandibular vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Posterior auricular vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Anterior jugular vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Suprascapular vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Axillary vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Cephalic vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Dorsal venous network of hand.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Dorsal digital veins of hand.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Basilic vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Median cubital vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Median antebrachial vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Brachial veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Ulnar veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Superficial venous palmar arch.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Palmar digital veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Radial veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Deep venous palmar arch.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Anterior circumflex humeral vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Posterior circumflex humeral vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Lateral thoracic vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Subscapular vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Thoracodorsal vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Circumflex scapular vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Right subclavian vein",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "External jugular vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Posterior division of retromandibular vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Posterior auricular vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Anterior jugular vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Suprascapular vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Axillary vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Cephalic vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Dorsal venous network of hand.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Dorsal digital veins of hand.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Basilic vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Median cubital vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Median antebrachial vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Brachial veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Ulnar veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Superficial venous palmar arch.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Palmar digital veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Radial veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Deep venous palmar arch.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Anterior circumflex humeral vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Posterior circumflex humeral vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Lateral thoracic vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Subscapular vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Thoracodorsal vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Circumflex scapular vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Inferior vena cava (thoracic part)",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Hepatic veins",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Inferior vena cava (abdominal part)",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Right renal vein",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Intrarenal veins of right kidney",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Left renal vein",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Intrarenal veins of left kidney",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Left testicular vein",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Right testicular vein",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Common iliac vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Internal iliac vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Lateral sacral veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Internal pudendal vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Inferior gluteal veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Superior gluteal veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "External iliac vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Inferior epigastric vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Iliolumbar vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Common iliac vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Internal iliac vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Lateral sacral veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Internal pudendal vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Deep dorsal vein of penis",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Inferior gluteal veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Superior gluteal veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "External iliac vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Inferior epigastric vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Iliolumbar vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Lumbar veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Lumbar veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Femoral vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Great saphenous vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Superficial epigastric vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "External pudendal veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Superficial dorsal veins of penis",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Deep femoral vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Perforating veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Popliteal vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Anterior tibial veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Posterior tibial veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Lateral plantar veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Plantar venous arch.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Plantar metatarsal veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Plantar digital veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Fibular veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Medial plantar veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Small saphenous vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Dorsal venous arch of foot.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Intercapitular veins of foot.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Dorsal metatarsal veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Dorsal digital veins of foot.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Genicular veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Lateral circumflex femoral veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Medial circumflex femoral veins.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Femoral vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Great saphenous vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Superficial epigastric vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "External pudendal veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Deep femoral vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Perforating veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Popliteal vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Anterior tibial veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Posterior tibial veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Lateral plantar veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Plantar venous arch.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Plantar metatarsal veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Plantar digital veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Fibular veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Medial plantar veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Small saphenous vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Dorsal venous arch of foot.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Intercapitular veins of foot.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Dorsal metatarsal veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Dorsal digital veins of foot.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Genicular veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Lateral circumflex femoral veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Medial circumflex femoral veins.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Hepatic portal vein",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Sigmoid sinus.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Transverse sinus.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Superior petrosal sinus.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Straight sinus",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Inferior sagittal sinus",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Superior sagittal sinus",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Occipital sinus",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Sigmoid sinus.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Transverse sinus.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Superior petrosal sinus.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Inferior petrosal sinus.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Basilar venous plexus",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Posterior intercavernous sinus",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Anterior intercavernous sinus",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Cavernous sinus.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Cavernous sinus.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Inferior petrosal sinus.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Inferior ophthalmic vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Inferior ophthalmic vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Superior ophthalmic vein.l",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "left"
+        },
+        {
+          "name": "Superior ophthalmic vein.r",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "right"
+        },
+        {
+          "name": "Superior mesenteric vein",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Middle colic vein",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Right colic vein",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Right gastro-omental vein",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Splenic vein",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Left gastro-omental vein",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Inferior mesenteric vein",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Sigmoid veins",
+          "group": "Systemic - veins",
+          "sourceGroup": "Systemic veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Right superior pulmonary vein",
+          "group": "Pulmonary - veins",
+          "sourceGroup": "Pulmonary veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Medial vein of right lung",
+          "group": "Pulmonary - veins",
+          "sourceGroup": "Pulmonary veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Apical vein of right lung",
+          "group": "Pulmonary - veins",
+          "sourceGroup": "Pulmonary veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Posterior vein of right lung",
+          "group": "Pulmonary - veins",
+          "sourceGroup": "Pulmonary veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Anterior vein of right lung",
+          "group": "Pulmonary - veins",
+          "sourceGroup": "Pulmonary veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Lateral vein of right lung",
+          "group": "Pulmonary - veins",
+          "sourceGroup": "Pulmonary veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Right inferior pulmonary vein",
+          "group": "Pulmonary - veins",
+          "sourceGroup": "Pulmonary veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Inferior basal vein of right lung",
+          "group": "Pulmonary - veins",
+          "sourceGroup": "Pulmonary veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Superior vein of right lung",
+          "group": "Pulmonary - veins",
+          "sourceGroup": "Pulmonary veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Superior basal vein of right lung",
+          "group": "Pulmonary - veins",
+          "sourceGroup": "Pulmonary veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Left inferior pulmonary vein",
+          "group": "Pulmonary - veins",
+          "sourceGroup": "Pulmonary veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Superior basal vein of left lung",
+          "group": "Pulmonary - veins",
+          "sourceGroup": "Pulmonary veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Superior vein of left lung",
+          "group": "Pulmonary - veins",
+          "sourceGroup": "Pulmonary veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Inferior basal vein of left lung",
+          "group": "Pulmonary - veins",
+          "sourceGroup": "Pulmonary veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Left superior pulmonary vein",
+          "group": "Pulmonary - veins",
+          "sourceGroup": "Pulmonary veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Anterior vein of left lung",
+          "group": "Pulmonary - veins",
+          "sourceGroup": "Pulmonary veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Apicoposterior vein of left lung",
+          "group": "Pulmonary - veins",
+          "sourceGroup": "Pulmonary veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Lingular vein of left lung",
+          "group": "Pulmonary - veins",
+          "sourceGroup": "Pulmonary veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Inferior lingular vein of left lung",
+          "group": "Pulmonary - veins",
+          "sourceGroup": "Pulmonary veins.g",
+          "side": "center"
+        },
+        {
+          "name": "Superior lingular vein of left lung",
+          "group": "Pulmonary - veins",
+          "sourceGroup": "Pulmonary veins.g",
+          "side": "center"
+        }
+      ]
+    }
+  }
+}
