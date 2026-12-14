@@ -125,11 +125,9 @@ function SkinModel({
   const groupRef = useRef<THREE.Group>(null);
   const glassMaterialRef = useRef<THREE.MeshPhysicalMaterial | null>(null);
   const edgeMaterialRef = useRef<THREE.MeshPhysicalMaterial | null>(null);
-  const [error, setError] = useState(false);
-  const gltf = useLoader(GLTFLoader, url, undefined, (err) => {
-    console.warn('Skin GLB load error:', err);
-    setError(true);
-  });
+  // Load failures are handled by the ModelErrorBoundary in Viewport3D.
+  // (useLoader's 4th argument is an onProgress callback, not onError.)
+  const gltf = useLoader(GLTFLoader, url);
 
   const { glassMaterial, edgeMaterial } = useMemo(() => {
     const { glass, edge } = createSkinMaterials();
@@ -228,7 +226,6 @@ function SkinModel({
     edge.needsUpdate = true;
   });
 
-  if (error) return null;
   return <group ref={groupRef} visible={visible} />;
 }
 
