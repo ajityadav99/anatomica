@@ -105,6 +105,24 @@ function transformNormals(normals, matrix) {
   return out;
 }
 
+// A mirrored world matrix (negative determinant: Z-Anatomy builds most
+// left-side parts as mirror copies of the right) turns every triangle's
+// winding around, while the normals, transformed by the inverse transpose,
+// still point outward. Reverse the index order of such triangles so their
+// faces point outward again: an unflipped mirror copy renders inside-out
+// (hollow, wrongly shaded).
+function bakedIndices(prim, matrix) {
+  const src = prim.getIndices()?.getArray();
+  if (mat4.determinant(matrix) >= 0 || prim.getMode() !== 4) return src ? src.slice() : null;
+  const out = src ? src.slice() : Uint32Array.from({ length: prim.getAttribute('POSITION').getCount() }, (_, i) => i);
+  for (let i = 0; i + 2 < out.length; i += 3) {
+    const t = out[i + 1];
+    out[i + 1] = out[i + 2];
+    out[i + 2] = t;
+  }
+  return out;
+}
+
 function collectMeshNodes(root) {
   // Returns a list of { node, ancestorsBelowRoot } where the ancestors chain
   // STARTS below `root` — i.e. the ancestors are the intermediate sub-groups
@@ -216,13 +234,13 @@ async function buildRegionDoc({ sourceGroupName, outGroupName, regionLabel }) {
       for (const prim of sourceMesh.listPrimitives()) {
         const newPrim = outDoc.createPrimitive().setMode(prim.getMode());
 
-        // Indices
-        const indices = prim.getIndices();
+        // Indices (winding reversed for mirrored leaves, see bakedIndices)
+        const indices = bakedIndices(prim, worldMatrix);
         if (indices) {
           const newIdx = outDoc
             .createAccessor()
-            .setType(indices.getType())
-            .setArray(indices.getArray().slice())
+            .setType('SCALAR')
+            .setArray(indices)
             .setBuffer(buffer);
           newPrim.setIndices(newIdx);
         }

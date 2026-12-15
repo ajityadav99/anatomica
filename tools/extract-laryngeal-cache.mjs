@@ -79,6 +79,25 @@ function transformNormals(arr, mtx) {
   return out;
 }
 
+// A mirrored world matrix (negative determinant: Z-Anatomy builds most
+// left-side parts as mirror copies of the right) turns every triangle's
+// winding around, while the normals, transformed by the inverse transpose,
+// still point outward. Reverse the index order of such triangles so their
+// faces point outward again: the cache is world-space with identity
+// matrices, so preprocess-respiratory.mjs can no longer tell which leaves
+// were mirrored, and an unflipped copy renders inside-out.
+function bakedIndices(prim, mtx) {
+  const src = prim.getIndices()?.getArray();
+  if (mat4.determinant(mtx) >= 0 || prim.getMode() !== 4) return src ? src.slice() : null;
+  const out = src ? src.slice() : Uint32Array.from({ length: prim.getAttribute('POSITION').getCount() }, (_, i) => i);
+  for (let i = 0; i + 2 < out.length; i += 3) {
+    const t = out[i + 1];
+    out[i + 1] = out[i + 2];
+    out[i + 2] = t;
+  }
+  return out;
+}
+
 const ANNOTATION_VERT_THRESHOLD = 64;
 function isProbe(node) {
   const m = node.getMesh(); if (!m) return false;
@@ -117,10 +136,10 @@ function bake(node, parents) {
     const newMesh = outDoc.createMesh(`${node.getName()}.mesh`);
     for (const prim of mesh.listPrimitives()) {
       const np = outDoc.createPrimitive().setMode(prim.getMode());
-      const idx = prim.getIndices();
+      const idx = bakedIndices(prim, wm);
       if (idx) {
         const a = outDoc.createAccessor()
-          .setType(idx.getType()).setArray(idx.getArray().slice()).setBuffer(outBuf);
+          .setType('SCALAR').setArray(idx).setBuffer(outBuf);
         np.setIndices(a);
       }
       const pos = prim.getAttribute('POSITION');

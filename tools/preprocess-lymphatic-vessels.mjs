@@ -18,8 +18,9 @@
 //  11. Left lumbar trunk       — left iliac/inguinal nodes → cisterna chyli
 //  12. Right lumbar trunk      — right iliac/inguinal nodes → cisterna chyli
 //
-// Coordinate frame: Z-Anatomy metres, Y-up, patient right = −X (same as every
-// other Anatomica asset).  AT_POSITION = [0, −92.3, 0] cm in the render frame,
+// Coordinate frame: Z-Anatomy metres, Y-up, patient right = −X, patient
+// left = +X (same as every other Anatomica asset: e.g. the left subclavian
+// vein in circulatory/veins.glb sits at x ≈ +0.05 m).  AT_POSITION = [0, −92.3, 0] cm in the render frame,
 // so render-cm Y = (ZAnat_Y − 0.923) × 100.
 //
 // Anatomical reference for waypoints (gross anatomy texts + Z-Anatomy node bbox):
@@ -28,8 +29,8 @@
 //   T8 level:        Z-Anatomy Y ≈ 1.12 m
 //   T4 (carina):     Z-Anatomy Y ≈ 1.24 m
 //   T1/C7 (thoracic duct terminus): Z-Anatomy Y ≈ 1.38–1.40 m
-//   Right venous angle: Z-Anatomy Y ≈ 1.38–1.40 m  (X ≈ +0.025 m)
-//   Left venous angle:  Z-Anatomy Y ≈ 1.38–1.40 m  (X ≈ −0.025 m)
+//   Right venous angle: Z-Anatomy Y ≈ 1.38–1.40 m  (X ≈ −0.025 m)
+//   Left venous angle:  Z-Anatomy Y ≈ 1.38–1.40 m  (X ≈ +0.025 m)
 //
 // Output: public/models/lymphatic/vessels.glb  (Draco-compressed)
 //
@@ -98,14 +99,17 @@ function generateSweptTube(centerline, radii, segments = 16, capEnds = true) {
     }
   }
 
-  // Side quads.
+  // Side quads. Every triangle (caps included) is wound counter-clockwise
+  // seen from outside, so its face normal agrees with the outward vertex
+  // normals above (the ring angle runs from bv toward nv, and bv × nv = t,
+  // so (a, d, c) faces outward).
   let w = 0;
   for (let i = 0; i < N - 1; i++) {
     for (let j = 0; j < M; j++) {
       const a = i * M + j,          b = i * M + ((j + 1) % M);
       const c = (i + 1) * M + j,    d = (i + 1) * M + ((j + 1) % M);
-      indices[w++] = a; indices[w++] = c; indices[w++] = d;
-      indices[w++] = a; indices[w++] = d; indices[w++] = b;
+      indices[w++] = a; indices[w++] = d; indices[w++] = c;
+      indices[w++] = a; indices[w++] = b; indices[w++] = d;
     }
   }
 
@@ -122,7 +126,7 @@ function generateSweptTube(centerline, radii, segments = 16, capEnds = true) {
     normals[topIdx * 3 + 2]   = tTop[2];
     for (let j = 0; j < M; j++) {
       const a = j, b = (j + 1) % M;
-      indices[w++] = topIdx; indices[w++] = a; indices[w++] = b;
+      indices[w++] = topIdx; indices[w++] = b; indices[w++] = a;
     }
 
     // Bottom cap — at centerline[N-1], normal pointing away from centerline[N-2].
@@ -137,7 +141,7 @@ function generateSweptTube(centerline, radii, segments = 16, capEnds = true) {
     const lastRing = (N - 1) * M;
     for (let j = 0; j < M; j++) {
       const a = lastRing + j, b = lastRing + ((j + 1) % M);
-      indices[w++] = botIdx; indices[w++] = b; indices[w++] = a;
+      indices[w++] = botIdx; indices[w++] = a; indices[w++] = b;
     }
   }
 
@@ -235,8 +239,8 @@ function addTubeToScene({ doc, scene, buffer, name, classifier, centerline, radi
 //   1.42  m  → +49.7 cm  (C5 — jugular trunks' origin)
 
 // Shared terminus points
-const LEFT_VENOUS_ANGLE  = [-0.025, 1.39, 0.015]; // left subclavian/jugular vein junction
-const RIGHT_VENOUS_ANGLE = [ 0.025, 1.39, 0.015]; // right subclavian/jugular vein junction
+const LEFT_VENOUS_ANGLE  = [ 0.025, 1.39, 0.015]; // left subclavian/jugular vein junction
+const RIGHT_VENOUS_ANGLE = [-0.025, 1.39, 0.015]; // right subclavian/jugular vein junction
 
 const VESSELS = [
 
@@ -269,11 +273,11 @@ const VESSELS = [
       [-0.003, 1.060, 0.005],   // T10
       [-0.002, 1.090, 0.002],   // T8  — still right of midline
       [ 0.000, 1.120, 0.000],   // T6  — crossing midline
-      [-0.005, 1.155, -0.002],  // T4/5 — now left of midline
-      [-0.012, 1.200, -0.005],  // T2/3
-      [-0.018, 1.250, -0.005],  // T1
-      [-0.022, 1.300, 0.000],   // C7 — arch begins
-      [-0.025, 1.350, 0.010],   // arching over left subclavian
+      [ 0.005, 1.155, -0.002],  // T4/5 — now left of midline
+      [ 0.012, 1.200, -0.005],  // T2/3
+      [ 0.018, 1.250, -0.005],  // T1
+      [ 0.022, 1.300, 0.000],   // C7 — arch begins
+      [ 0.025, 1.350, 0.010],   // arching over left subclavian
       LEFT_VENOUS_ANGLE,        // terminus: left venous angle
     ],
     radii: [0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.003],
@@ -286,8 +290,8 @@ const VESSELS = [
     classifier: 'vessels',
     segments: 14,
     control: [
-      [0.020, 1.360, 0.005],   // confluence of right jugular + subclavian + broncho-med trunks
-      [0.022, 1.375, 0.010],
+      [-0.020, 1.360, 0.005],   // confluence of right jugular + subclavian + broncho-med trunks
+      [-0.022, 1.375, 0.010],
       RIGHT_VENOUS_ANGLE,
     ],
     radii: [0.003, 0.003, 0.003],
@@ -300,9 +304,9 @@ const VESSELS = [
     classifier: 'vessels',
     segments: 12,
     control: [
-      [-0.012, 1.430, 0.010],   // left deep cervical nodes (C3 level)
-      [-0.018, 1.400, 0.010],
-      [-0.023, 1.390, 0.012],
+      [ 0.012, 1.430, 0.010],   // left deep cervical nodes (C3 level)
+      [ 0.018, 1.400, 0.010],
+      [ 0.023, 1.390, 0.012],
       LEFT_VENOUS_ANGLE,
     ],
     radii: [0.002, 0.002, 0.002, 0.002],
@@ -314,9 +318,9 @@ const VESSELS = [
     classifier: 'vessels',
     segments: 12,
     control: [
-      [0.012, 1.430, 0.010],    // right deep cervical nodes
-      [0.018, 1.400, 0.010],
-      [0.022, 1.375, 0.010],
+      [-0.012, 1.430, 0.010],    // right deep cervical nodes
+      [-0.018, 1.400, 0.010],
+      [-0.022, 1.375, 0.010],
       RIGHT_VENOUS_ANGLE,
     ],
     radii: [0.002, 0.002, 0.002, 0.002],
@@ -329,9 +333,9 @@ const VESSELS = [
     classifier: 'vessels',
     segments: 12,
     control: [
-      [-0.060, 1.380, 0.015],   // left axillary apex
-      [-0.045, 1.385, 0.012],
-      [-0.030, 1.390, 0.012],
+      [ 0.060, 1.380, 0.015],   // left axillary apex
+      [ 0.045, 1.385, 0.012],
+      [ 0.030, 1.390, 0.012],
       LEFT_VENOUS_ANGLE,
     ],
     radii: [0.002, 0.002, 0.0025, 0.002],
@@ -343,9 +347,9 @@ const VESSELS = [
     classifier: 'vessels',
     segments: 12,
     control: [
-      [0.060, 1.380, 0.015],    // right axillary apex
-      [0.045, 1.385, 0.012],
-      [0.030, 1.390, 0.012],
+      [-0.060, 1.380, 0.015],    // right axillary apex
+      [-0.045, 1.385, 0.012],
+      [-0.030, 1.390, 0.012],
       RIGHT_VENOUS_ANGLE,
     ],
     radii: [0.002, 0.002, 0.0025, 0.002],
@@ -358,10 +362,10 @@ const VESSELS = [
     classifier: 'vessels',
     segments: 12,
     control: [
-      [-0.020, 1.200, -0.005],  // left hilar nodes (~T5)
-      [-0.020, 1.270, -0.003],
-      [-0.022, 1.330, 0.000],
-      [-0.024, 1.370, 0.008],
+      [ 0.020, 1.200, -0.005],  // left hilar nodes (~T5)
+      [ 0.020, 1.270, -0.003],
+      [ 0.022, 1.330, 0.000],
+      [ 0.024, 1.370, 0.008],
       LEFT_VENOUS_ANGLE,
     ],
     radii: [0.002, 0.002, 0.002, 0.002, 0.002],
@@ -373,10 +377,10 @@ const VESSELS = [
     classifier: 'vessels',
     segments: 12,
     control: [
-      [0.020, 1.200, -0.005],   // right hilar nodes (~T5)
-      [0.020, 1.270, -0.003],
-      [0.020, 1.340, 0.003],
-      [0.020, 1.365, 0.008],
+      [-0.020, 1.200, -0.005],   // right hilar nodes (~T5)
+      [-0.020, 1.270, -0.003],
+      [-0.020, 1.340, 0.003],
+      [-0.020, 1.365, 0.008],
       RIGHT_VENOUS_ANGLE,
     ],
     radii: [0.002, 0.002, 0.002, 0.002, 0.002],
@@ -405,11 +409,11 @@ const VESSELS = [
     classifier: 'vessels',
     segments: 12,
     control: [
-      [-0.025, 0.760, 0.005],   // left common iliac nodes (~L5)
-      [-0.020, 0.820, 0.008],
-      [-0.015, 0.870, 0.010],
-      [-0.012, 0.920, 0.012],
-      [-0.010, 0.950, 0.012],   // cisterna chyli left entry
+      [ 0.025, 0.760, 0.005],   // left common iliac nodes (~L5)
+      [ 0.018, 0.820, 0.008],
+      [ 0.010, 0.870, 0.010],
+      [-0.002, 0.920, 0.012],   // crosses behind the aorta
+      [-0.008, 0.950, 0.012],   // cisterna chyli left entry
     ],
     radii: [0.002, 0.0025, 0.003, 0.003, 0.003],
   },
@@ -420,11 +424,11 @@ const VESSELS = [
     classifier: 'vessels',
     segments: 12,
     control: [
-      [0.025, 0.760, 0.005],    // right common iliac nodes (~L5)
-      [0.018, 0.820, 0.008],
-      [0.010, 0.870, 0.010],
-      [-0.002, 0.920, 0.012],
-      [-0.008, 0.950, 0.012],   // cisterna chyli right entry
+      [-0.025, 0.760, 0.005],   // right common iliac nodes (~L5)
+      [-0.020, 0.820, 0.008],
+      [-0.015, 0.870, 0.010],
+      [-0.012, 0.920, 0.012],
+      [-0.010, 0.950, 0.012],   // cisterna chyli right entry
     ],
     radii: [0.002, 0.0025, 0.003, 0.003, 0.003],
   },

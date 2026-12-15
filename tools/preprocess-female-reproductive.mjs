@@ -28,8 +28,11 @@
 //     Z-Anatomy's sacrum-anchored convention.
 //
 // Z is negated, so normals' Z must be negated too (handedness flip).
-// Vertex winding order also flips with handedness, so we reverse index
-// triplets per triangle to keep front-faces forward.
+// The index order is kept as is: Babylon is left-handed and winds front
+// faces clockwise around the outward normal, and negating Z turns that
+// into glTF's counter-clockwise. (Every source mesh winds clockwise
+// against its own normals; reversing the triplets here as well made all
+// female parts render inside-out.)
 //
 // Run with: node tools/preprocess-female-reproductive.mjs
 
@@ -121,14 +124,10 @@ function babylonToGltfMesh(doc, babMesh, displayName) {
     }
   }
 
-  // Reverse index triplets — handedness flipped, so triangle winding must
-  // be reversed to keep front-faces pointing outward.
-  const idx = new Uint32Array(indices.length);
-  for (let i = 0; i < indices.length; i += 3) {
-    idx[i]     = indices[i];
-    idx[i + 1] = indices[i + 2];
-    idx[i + 2] = indices[i + 1];
-  }
+  // Keep the source index order: the Z negation above already turns
+  // Babylon's clockwise front faces into glTF's counter-clockwise ones
+  // (see the header note), so the faces point outward as they are.
+  const idx = Uint32Array.from(indices);
 
   const posAcc = doc.createAccessor().setType('VEC3').setArray(pos);
   const idxAcc = doc.createAccessor().setType('SCALAR').setArray(idx);

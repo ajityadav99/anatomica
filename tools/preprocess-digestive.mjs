@@ -136,6 +136,24 @@ function transformNormals(normals, matrix) {
   return out;
 }
 
+// A mirrored world matrix (negative determinant: Z-Anatomy builds many
+// paired parts, such as the salivary glands, as mirror copies of the other
+// side) turns every triangle's winding around, while the normals,
+// transformed by the inverse transpose, still point outward. Reverse the
+// index order of such triangles so their faces point outward again: an
+// unflipped mirror copy renders inside-out (hollow, wrongly shaded).
+function bakedIndices(prim, matrix) {
+  const src = prim.getIndices()?.getArray();
+  if (mat4.determinant(matrix) >= 0 || prim.getMode() !== 4) return src ? src.slice() : null;
+  const out = src ? src.slice() : Uint32Array.from({ length: prim.getAttribute('POSITION').getCount() }, (_, i) => i);
+  for (let i = 0; i + 2 < out.length; i += 3) {
+    const t = out[i + 1];
+    out[i + 1] = out[i + 2];
+    out[i + 2] = t;
+  }
+  return out;
+}
+
 // ─── HOLE-FILL FOR HOLLOW Z-ANATOMY ORGANS ─────────────────────────
 //
 // Z-Anatomy ships the stomach with literal geometric cut-outs in the
@@ -415,6 +433,9 @@ function generateSweptTube(centerline, radii, segments = 24, capBottom = false) 
     }
   }
 
+  // Wind every triangle counter-clockwise seen from outside, so its face
+  // normal agrees with the outward vertex normals above (the ring angle
+  // runs from b toward n, and b × n = t, so (a, d, c) faces outward).
   let w = 0;
   for (let i = 0; i < N - 1; i++) {
     for (let j = 0; j < M; j++) {
@@ -422,8 +443,8 @@ function generateSweptTube(centerline, radii, segments = 24, capBottom = false) 
       const b = i * M + ((j + 1) % M);
       const c = (i + 1) * M + j;
       const d = (i + 1) * M + ((j + 1) % M);
-      indices[w++] = a; indices[w++] = c; indices[w++] = d;
-      indices[w++] = a; indices[w++] = d; indices[w++] = b;
+      indices[w++] = a; indices[w++] = d; indices[w++] = c;
+      indices[w++] = a; indices[w++] = b; indices[w++] = d;
     }
   }
 
@@ -442,7 +463,7 @@ function generateSweptTube(centerline, radii, segments = 24, capBottom = false) 
     for (let j = 0; j < M; j++) {
       const a = lastRing + j;
       const b = lastRing + ((j + 1) % M);
-      indices[w++] = capIdx; indices[w++] = b; indices[w++] = a;
+      indices[w++] = capIdx; indices[w++] = a; indices[w++] = b;
     }
   }
 
@@ -593,7 +614,9 @@ async function buildRegionDoc({ sources, classifierType, regionLabel, augment })
           let bakedNrm = nrm
             ? transformNormals(nrm.getArray(), worldMatrix)
             : null;
-          let idxArr = sourceIndices ? sourceIndices.getArray().slice() : null;
+          // Winding fixed for mirrored leaves before the hole-fill, which
+          // winds its patches from the boundary direction.
+          let idxArr = bakedIndices(prim, worldMatrix);
 
           if (fillHoles && bakedPos && idxArr) {
             // Promote 16-bit indices to a JS array so fill code can
