@@ -66,7 +66,7 @@ export interface LessonStepSetup {
    * the store. The default '1' is anterior front view.
    */
   cameraPreset?: string;
-  /** Skin envelope opacity (0..1). Defaults to whatever the user had. */
+  /** Skin opacity setting (0..1, the slider's 0–100 %). Defaults to whatever the user had. */
   skinOpacity?: number;
   /** X-ray mode override. */
   xrayMode?: boolean;
@@ -200,7 +200,7 @@ const LESSON_AXIAL_SKELETON: Lesson = {
         disabledSystems: ['muscular', 'cardiovascular', 'respiratory', 'digestive', 'integumentary'],
         cameraPreset: '1',
         selection: null,
-        skinOpacity: 0.1,
+        skinOpacity: 0.2,
       },
     },
     {
@@ -264,7 +264,7 @@ const LESSON_HEART_PUMPS: Lesson = {
         enabledSystems: ['cardiovascular'],
         disabledSystems: ['muscular', 'skeletal', 'respiratory', 'digestive', 'integumentary'],
         cameraPreset: '1',
-        skinOpacity: 0.1,
+        skinOpacity: 0.2,
         selection: null,
       },
     },
@@ -339,7 +339,7 @@ const LESSON_SKIN_LAYERS: Lesson = {
         enabledSystems: ['integumentary'],
         disabledSystems: ['muscular', 'cardiovascular', 'respiratory', 'digestive'],
         cameraPreset: '1',
-        skinOpacity: 0.15,
+        skinOpacity: 0.3,
         skinSampleSite: 'thin',
         selection: null,
       },

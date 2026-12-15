@@ -12,7 +12,7 @@ Short clips recorded from the running app (5 seconds each, looping).
 
 | Rotate the body | Skin fades in over the muscles | Heartbeat and blood flow |
 |:---:|:---:|:---:|
-| ![The body rotating with translucent skin over the skeleton](docs/demos/turntable.gif) | ![Skin opacity raised over the muscular system](docs/demos/skin-layers.gif) | ![Cardiovascular system with the heart beating and blood flowing](docs/demos/heartbeat.gif) |
+| ![The body rotating with translucent skin and boxer briefs over the skeleton](docs/demos/turntable.gif) | ![Skin opacity slider raised from 0 to 100 % over the muscular system](docs/demos/skin-layers.gif) | ![Cardiovascular system with the heart beating and blood flowing](docs/demos/heartbeat.gif) |
 | **Breathing** | **Peristalsis** | |
 | ![Lungs inflating and deflating](docs/demos/breathing.gif) | ![Digestive tract with peristalsis](docs/demos/peristalsis.gif) | **[Open the live app →](https://anatomica-three.vercel.app)** |
 
@@ -22,9 +22,9 @@ Short clips recorded from the running app (5 seconds each, looping).
 |:---:|:---:|:---:|:---:|
 | ![Skeletal system](docs/screenshots/skeletal.jpg) | ![Muscular system](docs/screenshots/muscular.jpg) | ![Cardiovascular system with arteries and veins](docs/screenshots/cardiovascular.jpg) | ![Nervous system](docs/screenshots/nervous.jpg) |
 | **Respiratory** | **Digestive** | **Male skin** | **Female skin** |
-| ![Respiratory system](docs/screenshots/respiratory.jpg) | ![Digestive system](docs/screenshots/digestive.jpg) | ![Translucent male skin over the skeleton](docs/screenshots/skin-male.jpg) | ![Translucent female skin over the skeleton](docs/screenshots/skin-female.jpg) |
+| ![Respiratory system](docs/screenshots/respiratory.jpg) | ![Digestive system](docs/screenshots/digestive.jpg) | ![Translucent male skin with sports boxer briefs over the skeleton](docs/screenshots/skin-male.jpg) | ![Translucent female skin with a sports bra and briefs over the skeleton](docs/screenshots/skin-female.jpg) |
 
-Each system can be shown alone or combined with others; the skin screenshots have the optional underwear turned on.
+Each system can be shown alone or combined with others; the skin screenshots have the optional sports underwear turned on.
 
 ## Features
 
@@ -33,8 +33,8 @@ Each system can be shown alone or combined with others; the skin screenshots hav
 - **Hover tooltips, search, hide, isolate:** browse each system as a grouped list and show only the parts you want.
 - **Physiology animations:** heartbeat with oxygenated and deoxygenated blood flow, breathing, peristalsis that moves a food bolus through the gut, and sweat-gland activity.
 - **Microscopic insets:** nephron, neuron and synapse, and alveolar gas exchange.
-- **Skin toggle, opacity slider and X-ray mode** to see inside the body. The skin starts as a translucent layer, so the anatomy underneath is visible straight away.
-- **Anatomically fitted male and female skin** built from the same body scan as the skeleton and muscles (the female form is shaped from it), with an optional **Underwear** toggle: see-through fabric with a trim, off by default.
+- **Skin toggle, opacity slider and X-ray mode** to see inside the body. The skin opacity slider runs from 0 % (invisible) to 100 %, where 100 % is capped at half-opaque, so the anatomy underneath always shows through. The skin starts at 60 % on the slider, a translucent layer with the anatomy visible straight away.
+- **Anatomically fitted male and female skin** built from the same body scan as the skeleton and muscles (the female form is shaped from it), with an optional **Underwear** toggle, off by default: see-through sports underwear fitted to the body. The male body gets boxer briefs (elastic waistband, mid-thigh legs, pouch seam); the female body gets a racerback sports bra and high-cut briefs.
 - **Learn mode:** guided lessons that move the camera and highlight structures, plus quizzes.
 - **Male / female body** toggle, camera presets, and keyboard shortcuts.
 

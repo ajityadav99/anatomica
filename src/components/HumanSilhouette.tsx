@@ -4,7 +4,7 @@ import { useMemo, useRef, useEffect, useState, Suspense } from 'react';
 import * as THREE from 'three';
 import { useLoader, useFrame } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { useAnatomyStore } from '@/store/useAnatomyStore';
+import { useAnatomyStore, SKIN_MAX_OPACITY } from '@/store/useAnatomyStore';
 import { attachDracoLoader } from './dracoLoader';
 import { AT_SCALE, AT_POSITION } from './anatomicaTransforms';
 
@@ -20,9 +20,11 @@ import { AT_SCALE, AT_POSITION } from './anatomicaTransforms';
  *
  * OPACITY
  * ───────
- * The toolbar slider drives skinOpacity in the store (0 → 1).
- *   0 %  = fully invisible  (opacity 0, group hidden)
- *   100% = fully opaque      (opacity 1, solid body, no transmission)
+ * The toolbar slider drives skinOpacity in the store (0 → 1, shown as
+ * 0–100 %). The skin is drawn at skinOpacity × SKIN_MAX_OPACITY, so it is
+ * never more than half-opaque and the anatomy underneath always shows.
+ *   0 %   = fully invisible (opacity 0, group hidden)
+ *   100 % = half-opaque     (opacity 0.5)
  *
  * ALIGNMENT
  * ─────────
@@ -31,7 +33,7 @@ import { AT_SCALE, AT_POSITION } from './anatomicaTransforms';
  * muscles — so they use the shared AT transform and fit exactly. The female
  * skin is the same surface with smooth outward shaping (breasts, hips) and a
  * simplified genital surface. Each GLB carries three meshes: `skin`,
- * `genitals` and `underwear` (vertex-coloured fabric + trim). Modesty mode (store.modestyMode, off by
+ * `genitals` and `underwear` (sports-style garments). Modesty mode (store.modestyMode, off by
  * default) shows the underwear and hides the genital skin.
  *
  * Depth integration:
@@ -109,19 +111,91 @@ function createSkinMaterials() {
   return { glass, edge };
 }
 
-// Modesty underwear: see-through tinted fabric (anatomy underneath stays
-// visible) with a lighter, more solid trim along the waistband and hems.
-// Colour and alpha come from the mesh's vertex colours (preprocess-skin.mjs).
+// Sports-style underwear: see-through navy fabric (the anatomy underneath
+// stays visible), a wide light elastic band with two accent stripes, folded
+// hems with contrast stitching and a flatlock pouch seam on the boxers.
+// The pattern comes from the mesh's `_garment` attribute, baked by
+// tools/preprocess-skin.mjs: x = distance into the band, y = distance to the
+// nearest other opening, z = position across the seam strip (−w..w; 30 on
+// plain fabric), w = band width (all cm). Drawing it per pixel from those
+// values keeps every line crisp. The far side of a garment (its back faces)
+// is drawn fainter, so it doesn't clutter the view through the fabric.
+const GARMENT_COLORS = {
+  fabric: new THREE.Color('#2f4f8f'),
+  band: new THREE.Color('#e9eef5'),
+  accent: new THREE.Color('#22d3ee'),
+  stitch: new THREE.Color('#c9d6ec'),
+};
+
 function createUnderwearMaterial() {
-  return new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    vertexColors: true,
-    roughness: 0.8,
+  const material = new THREE.MeshStandardMaterial({
+    roughness: 0.75,
     metalness: 0.0,
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uFabric = { value: GARMENT_COLORS.fabric };
+    shader.uniforms.uBand = { value: GARMENT_COLORS.band };
+    shader.uniforms.uAccent = { value: GARMENT_COLORS.accent };
+    shader.uniforms.uStitch = { value: GARMENT_COLORS.stitch };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute vec4 _garment;\nvarying vec4 vGarment;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGarment = _garment;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec4 vGarment;
+uniform vec3 uFabric;
+uniform vec3 uBand;
+uniform vec3 uAccent;
+uniform vec3 uStitch;
+// 1 where d < edge, anti-aliased over one pixel
+float gInside(float d, float edge) { float w = max(fwidth(d), 1e-4); return 1.0 - smoothstep(edge - w, edge + w, d); }
+// 1 on a line of half-width hw centred at distance at
+float gLine(float d, float at, float hw) { float w = max(fwidth(d), 1e-4); return 1.0 - smoothstep(hw - w, hw + w, abs(d - at)); }`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+{
+  float band = vGarment.x;
+  float hem = vGarment.y;
+  float seam = abs(vGarment.z);
+  float strip = step(seam, 1.0); // 1 on the seam strip mesh, 0 on the fabric
+  float bandWidth = vGarment.w;
+  vec3 col = uFabric;
+  float a = 0.55 * (1.0 - strip);
+  // Folded hem: a denser 1 cm strip with a contrast stitch line
+  float h = gInside(hem, 1.0);
+  col = mix(col, uFabric * 0.7, h);
+  a = mix(a, 0.75, h);
+  float st = gLine(hem, 0.6, 0.05);
+  col = mix(col, uStitch, st);
+  a = mix(a, 0.9, st);
+  // Flatlock seam: a dark seam with stitching on both sides
+  float sm = gInside(seam, 0.3) * strip;
+  col = mix(col, uFabric * 0.55, sm);
+  a = mix(a, 0.8, sm);
+  float ss = gLine(seam, 0.22, 0.035) * strip;
+  col = mix(col, uStitch, ss);
+  a = mix(a, 0.9, ss);
+  // Elastic band (waistband / bra underband) with two accent stripes
+  float b = gInside(band, bandWidth);
+  col = mix(col, uBand, b);
+  a = mix(a, 0.93, b);
+  float stripes = clamp(gLine(band, 0.6, 0.14) + gLine(band, bandWidth - 0.6, 0.14), 0.0, 1.0) * b;
+  col = mix(col, uAccent, stripes);
+  // Far side of the garment: fainter and darker
+  if (!gl_FrontFacing) { a *= 0.45; col *= 0.8; }
+  diffuseColor = vec4(col, a * opacity);
+}`,
+      );
+  };
+  material.customProgramCacheKey = () => 'anatomica-garment-v2';
+  return material;
 }
 
 // ─── SKIN MODEL COMPONENT ───────────────────────────────────────────
@@ -204,7 +278,7 @@ function SkinModel({
     groupRef.current.add(edgeScene);
   }, [gltf, glassMaterial, edgeMaterial, underwearMaterial, transform]);
 
-  // ── Dynamic opacity from store (0 → 1 maps to fully invisible → fully opaque) ──
+  // ── Dynamic opacity from store (0 → 1 maps to invisible → half-opaque) ──
   useFrame(() => {
     const { skinOpacity, modestyMode } = useAnatomyStore.getState();
     for (const m of underwearRef.current) m.visible = modestyMode;
@@ -216,30 +290,19 @@ function SkinModel({
     // Hide completely when opacity is essentially zero
     groupRef.current.visible = visible && skinOpacity > 0.005;
 
-    // ── GLASS MATERIAL: smooth ramp from ghost to solid ──
-    // t = 0: invisible
-    // t ≈ 0.18: default semi-transparent (bones clearly visible)
-    // t = 0.5: translucent (bones faintly visible)
-    // t = 1.0: fully opaque solid skin
-    const t = skinOpacity;
+    // ── GLASS MATERIAL: smooth ramp from ghost to half-opaque ──
+    // t = 0:   invisible (slider 0 %)
+    // t = 0.3: the default (slider 60 %), anatomy clearly visible
+    // t = 0.5: the most opaque the skin gets (slider 100 %)
+    const t = skinOpacity * SKIN_MAX_OPACITY;
 
-    // Opacity: linear ramp 0→1
     glass.opacity = t;
 
-    // Transmission: high when transparent, zero when opaque
+    // Transmission: high when transparent, lower as it gets more opaque
     glass.transmission = Math.max(0, 0.35 * (1 - t));
 
     // Thickness: thinner when more opaque (less internal refraction)
     glass.thickness = 3.5 * Math.max(0.1, 1 - t * 0.8);
-
-    // At full opacity, switch to solid rendering
-    if (t > 0.95) {
-      glass.transparent = true; // keep true to avoid render order issues
-      glass.depthWrite = true;  // solid objects write to depth
-    } else {
-      glass.transparent = true;
-      glass.depthWrite = false;
-    }
 
     // Colour stays cool grey throughout, just slightly warmer at high opacity
     glass.color.setRGB(
@@ -322,13 +385,9 @@ function FallbackSilhouette({ gender }: { gender: 'male' | 'female' }) {
     const mat = materialRef.current;
     if (!mat || !groupRef.current) return;
     groupRef.current.visible = skinOpacity > 0.005;
-    mat.opacity = skinOpacity;
-    mat.transmission = Math.max(0, 0.35 * (1 - skinOpacity));
-    if (skinOpacity > 0.95) {
-      mat.depthWrite = true;
-    } else {
-      mat.depthWrite = false;
-    }
+    const t = skinOpacity * SKIN_MAX_OPACITY;
+    mat.opacity = t;
+    mat.transmission = Math.max(0, 0.35 * (1 - t));
     mat.needsUpdate = true;
   });
 

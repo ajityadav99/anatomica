@@ -288,7 +288,7 @@ export default function Toolbar() {
           Underwear
         </button>
       )}
-      <div className="flex items-center gap-2 px-2" title="Skin opacity (drag to adjust)">
+      <div className="flex items-center gap-2 px-2" title="Skin opacity: 0 % invisible, 100 % half-opaque (drag to adjust)">
         <input
           type="range"
           min={0}

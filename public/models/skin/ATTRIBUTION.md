@@ -17,8 +17,12 @@ Z-Anatomy open-source 3D anatomical atlas, licensed CC BY-SA 4.0.
 - female.glb: the same surface with smooth outward shaping (breasts, hips,
   buttocks) and a simplified, smoothed genital surface. Z-Anatomy has one
   (male) body, and Anatomica uses that skeleton for both sexes.
-- A simple `underwear` mesh (female: brief + bandeau top) derived from the hip/groin skin (offset outward,
-  smoothed over the genital area). This derived mesh is shared under the
+- An `underwear` mesh of sports-style garments derived from the skin
+  surface: boxer briefs (male); a racerback sports bra and high-cut briefs
+  (female). The bra is cut from the torso skin and shrink-wrapped just
+  outside it; the pants are cut from a smooth envelope a few millimetres
+  outside the lower-body skin (voxelised, flood-filled and remeshed), with
+  a pouch over the male genitals. This derived mesh is shared under the
   same CC BY-SA 4.0 license.
 
 ## Environment lighting (public/hdri/potsdamer_platz_1k.hdr)

@@ -3,6 +3,13 @@ import { create } from 'zustand';
 export type Gender = 'male' | 'female';
 
 /**
+ * The most opaque the skin is ever drawn. The skin-opacity slider's 100 %
+ * maps here, so even a "full" skin stays half see-through and the anatomy
+ * underneath is never hidden.
+ */
+export const SKIN_MAX_OPACITY = 0.5;
+
+/**
  * Sub-region keys for the Nervous System, surfaced in the sidebar as a
  * second tier below the four regional masters. The keys are flat (rather
  * than nested per-region) because the runtime visibility logic in
@@ -183,7 +190,10 @@ interface AnatomyState {
   setShowShortcutsHelp: (v: boolean) => void;
 
   // ─── Skin / Silhouette ──────────────────────────────────────────
-  /** Skin opacity: 0 = fully transparent (invisible), 1 = fully opaque */
+  /**
+   * Skin opacity setting, 0 → 1 (the slider's 0 → 100 %). It is drawn at
+   * skinOpacity × SKIN_MAX_OPACITY, so 0 is invisible and 1 is half-opaque.
+   */
   skinOpacity: number;
   setSkinOpacity: (v: number) => void;
   /** Last non-zero opacity, restored when the skin is toggled back on. */
@@ -989,10 +999,11 @@ export const useAnatomyStore = create<AnatomyState>((set) => ({
   setShowShortcutsHelp: (v) => set({ showShortcutsHelp: v }),
 
   // ─── Skin / Silhouette State ──────────────────────────────────
-  // Skin starts visible at 30% (translucent, anatomy shows through);
-  // the toolbar "Skin" button hides it. Underwear starts off.
-  skinOpacity: 0.3,
-  lastVisibleSkinOpacity: 0.3,
+  // Skin starts visible at 60 % on the slider (drawn at 30 % opacity, so the
+  // anatomy shows through); the toolbar "Skin" button hides it. Underwear
+  // starts off.
+  skinOpacity: 0.6,
+  lastVisibleSkinOpacity: 0.6,
   setSkinOpacity: (v) => {
     const clamped = Math.max(0, Math.min(1, v));
     set(clamped > 0.005
