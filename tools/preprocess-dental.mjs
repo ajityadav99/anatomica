@@ -93,6 +93,24 @@ function transformNormals(normals, matrix) {
   return out;
 }
 
+// A mirrored world matrix (negative determinant: Z-Anatomy builds most
+// left-side parts as mirror copies of the right) turns every triangle's
+// winding around, while the normals, transformed by the inverse transpose,
+// still point outward. Reverse the index order of such triangles so their
+// faces point outward again: the materials cull back faces, so an unflipped
+// mirror copy renders inside-out (hollow, wrongly shaded).
+function bakedIndices(prim, matrix) {
+  const src = prim.getIndices()?.getArray();
+  if (mat4.determinant(matrix) >= 0 || prim.getMode() !== 4) return src ? src.slice() : null;
+  const out = src ? src.slice() : Uint32Array.from({ length: prim.getAttribute('POSITION').getCount() }, (_, i) => i);
+  for (let i = 0; i + 2 < out.length; i += 3) {
+    const t = out[i + 1];
+    out[i + 1] = out[i + 2];
+    out[i + 2] = t;
+  }
+  return out;
+}
+
 // Same probe filters as preprocess-digestive.mjs: skeletal FBX uses
 // the same `.j` / `.i` label-probe convention.
 const ANNOTATION_VERT_THRESHOLD = 64;
@@ -223,14 +241,14 @@ for (const { sourceName, subgroupName } of SUBGROUPS) {
       bakedMesh = outDoc.createMesh(node.getName() ? `${node.getName()}.mesh` : '');
       for (const prim of sourceMesh.listPrimitives()) {
         const newPrim = outDoc.createPrimitive().setMode(prim.getMode());
-        const sourceIndices = prim.getIndices();
+        const indices = bakedIndices(prim, worldMatrix);
         const pos = prim.getAttribute('POSITION');
         const nrm = prim.getAttribute('NORMAL');
 
-        if (sourceIndices) {
+        if (indices) {
           const newIdx = outDoc.createAccessor()
-            .setType(sourceIndices.getType())
-            .setArray(sourceIndices.getArray().slice())
+            .setType('SCALAR')
+            .setArray(indices)
             .setBuffer(buffer);
           newPrim.setIndices(newIdx);
         }

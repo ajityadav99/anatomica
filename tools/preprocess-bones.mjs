@@ -22,6 +22,10 @@
 // renamed to public/models/bones-bp3d-backup/ so the BP3D source is
 // preserved for rollback. Subsequent runs simply overwrite.
 //
+// Mirrored leaves (negative-determinant world matrix: Z-Anatomy's
+// left-side copies) get their triangle winding reversed while baking, so
+// their faces point outward like the right side's (see bakedIndices).
+//
 // Filters applied per leaf:
 //   * .j / .i / .t       label probes (existing convention)
 //   * .e<n>l / .e<n>r    muscle origin markers
@@ -130,6 +134,24 @@ function transformNormals(normals, matrix) {
     vec3.transformMat4(v, v, dir);
     vec3.normalize(v, v);
     out[i] = v[0]; out[i + 1] = v[1]; out[i + 2] = v[2];
+  }
+  return out;
+}
+
+// A mirrored world matrix (negative determinant: Z-Anatomy builds most
+// left-side parts as mirror copies of the right) turns every triangle's
+// winding around, while the normals, transformed by the inverse transpose,
+// still point outward. Reverse the index order of such triangles so their
+// faces point outward again: the materials cull back faces, so an unflipped
+// mirror copy renders inside-out (hollow, wrongly shaded).
+function bakedIndices(prim, matrix) {
+  const src = prim.getIndices()?.getArray();
+  if (mat4.determinant(matrix) >= 0 || prim.getMode() !== 4) return src ? src.slice() : null;
+  const out = src ? src.slice() : Uint32Array.from({ length: prim.getAttribute('POSITION').getCount() }, (_, i) => i);
+  for (let i = 0; i + 2 < out.length; i += 3) {
+    const t = out[i + 1];
+    out[i + 1] = out[i + 2];
+    out[i + 2] = t;
   }
   return out;
 }
@@ -261,14 +283,14 @@ for (const boneId of sortedIds) {
 
     for (const prim of sourceMesh.listPrimitives()) {
       const newPrim = outDoc.createPrimitive().setMode(prim.getMode());
-      const sourceIndices = prim.getIndices();
+      const indices = bakedIndices(prim, worldMatrix);
       const pos = prim.getAttribute('POSITION');
       const nrm = prim.getAttribute('NORMAL');
 
-      if (sourceIndices) {
+      if (indices) {
         const newIdx = outDoc.createAccessor()
-          .setType(sourceIndices.getType())
-          .setArray(sourceIndices.getArray().slice())
+          .setType('SCALAR')
+          .setArray(indices)
           .setBuffer(buffer);
         newPrim.setIndices(newIdx);
       }
@@ -348,14 +370,6 @@ console.log(
   `Whole-skeleton bbox (m, Z-Anatomy frame): ` +
   `x[${wholeBb.minX.toFixed(3)}..${wholeBb.maxX.toFixed(3)}] ` +
   `y[${wholeBb.minY.toFixed(3)}..${wholeBb.maxY.toFixed(3)}] ` +
-  `z[${wholeBb.minZ.toFixed(3)}..${wholeBb.maxZ.toFixed(3)}]`,
-);
-console.log('Done.');
-y[${wholeBb.minY.toFixed(3)}..${wholeBb.maxY.toFixed(3)}] ` +
-  `z[${wholeBb.minZ.toFixed(3)}..${wholeBb.maxZ.toFixed(3)}]`,
-);
-console.log('Done.');
-y[${wholeBb.minY.toFixed(3)}..${wholeBb.maxY.toFixed(3)}] ` +
   `z[${wholeBb.minZ.toFixed(3)}..${wholeBb.maxZ.toFixed(3)}]`,
 );
 console.log('Done.');
