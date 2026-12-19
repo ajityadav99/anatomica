@@ -677,24 +677,26 @@ export default function NeuronSynapseInset() {
           <meshBasicMaterial color="#9ff7ff" transparent opacity={0.9} toneMapped={false} />
         </mesh>
 
-        <Html position={[0, NEURON_HEIGHT / 2 + 4, 0]} center distanceFactor={60}>
-          <div
-            style={{
-              padding: '4px 10px',
-              background: 'rgba(8,14,24,0.78)',
-              border: '1px solid rgba(255,255,255,0.18)',
-              borderRadius: 6,
-              fontFamily: 'system-ui, sans-serif',
-              fontSize: 11, fontWeight: 600,
-              color: '#e9eef6',
-              whiteSpace: 'nowrap',
-              letterSpacing: 0.4, textTransform: 'uppercase',
-              pointerEvents: 'none',
-            }}
-          >
-            Neuron · magnified inset
-          </div>
-        </Html>
+        {insetVisible && (
+          <Html position={[0, NEURON_HEIGHT / 2 + 4, 0]} center distanceFactor={60}>
+            <div
+              style={{
+                padding: '4px 10px',
+                background: 'rgba(8,14,24,0.78)',
+                border: '1px solid rgba(255,255,255,0.18)',
+                borderRadius: 6,
+                fontFamily: 'system-ui, sans-serif',
+                fontSize: 11, fontWeight: 600,
+                color: '#e9eef6',
+                whiteSpace: 'nowrap',
+                letterSpacing: 0.4, textTransform: 'uppercase',
+                pointerEvents: 'none',
+              }}
+            >
+              Neuron · magnified inset
+            </div>
+          </Html>
+        )}
       </group>
 
       {/* ─── Synapse callout ───────────────────────────────────────── */}
@@ -709,24 +711,26 @@ export default function NeuronSynapseInset() {
           <primitive key={p.id} object={p.mesh} />
         ))}
 
-        <Html position={[0, SYN_PRE_RADIUS + 3, 0]} center distanceFactor={45}>
-          <div
-            style={{
-              padding: '4px 10px',
-              background: 'rgba(8,14,24,0.78)',
-              border: '1px solid rgba(255,255,255,0.18)',
-              borderRadius: 6,
-              fontFamily: 'system-ui, sans-serif',
-              fontSize: 11, fontWeight: 600,
-              color: '#e9eef6',
-              whiteSpace: 'nowrap',
-              letterSpacing: 0.4, textTransform: 'uppercase',
-              pointerEvents: 'none',
-            }}
-          >
-            Synapse · magnified
-          </div>
-        </Html>
+        {insetVisible && (
+          <Html position={[0, SYN_PRE_RADIUS + 3, 0]} center distanceFactor={45}>
+            <div
+              style={{
+                padding: '4px 10px',
+                background: 'rgba(8,14,24,0.78)',
+                border: '1px solid rgba(255,255,255,0.18)',
+                borderRadius: 6,
+                fontFamily: 'system-ui, sans-serif',
+                fontSize: 11, fontWeight: 600,
+                color: '#e9eef6',
+                whiteSpace: 'nowrap',
+                letterSpacing: 0.4, textTransform: 'uppercase',
+                pointerEvents: 'none',
+              }}
+            >
+              Synapse · magnified
+            </div>
+          </Html>
+        )}
       </group>
 
       {/* Hover tooltip — anchored mid-way between neuron and synapse so

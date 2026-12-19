@@ -37,6 +37,7 @@ import LearnPanel from './LearnPanel';
 import LessonPlayer from './LessonPlayer';
 import QuizMode from './QuizMode';
 import BloodFlowLegend from './BloodFlowLegend';
+import BodyViewPanel from './BodyViewPanel';
 
 // Keys for localStorage persistence of Learn-mode completion progress.
 const LS_LESSONS_KEY = 'anatomica.learn.completedLessons';
@@ -145,14 +146,17 @@ export default function AnatomicaApp() {
         {/* Sidebar */}
         <Sidebar />
 
-        {/* 3D Viewport */}
-        <div className="flex-1 relative">
+        {/* 3D Viewport (min-w-0 lets it shrink when the sidebar opens) */}
+        <div className="flex-1 min-w-0 relative">
           <Viewport3D />
 
           {/* Overlay controls */}
           <MovementControls />
           <GenderIndicator />
           <ShortcutsHelp />
+
+          {/* Cross-section / explode view controls (top left) */}
+          <BodyViewPanel />
 
           {/* Phase 1: Bone info panel (right side) */}
           <BoneInfoPanel />

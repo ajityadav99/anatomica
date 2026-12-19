@@ -6,6 +6,7 @@ import { useFrame, ThreeEvent } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
+import { bodyMotion } from '@/lib/bodyMotion';
 import type { NervousSubregion } from '@/store/useAnatomyStore';
 import { NERVOUS_COLORS, getNervousById } from '@/data/nervousMetadata';
 import { AT_SCALE, AT_ROTATION, AT_POSITION } from './anatomicaTransforms';
@@ -752,7 +753,7 @@ function RegionalNervousRenderer({
     });
     if (selectedMeshRef.current) {
       const t = Date.now() * 0.003;
-      selectedMeshRef.current.scale.setScalar(1 + Math.sin(t) * 0.015);
+      selectedMeshRef.current.scale.setScalar(1 + Math.sin(t) * 0.015 * bodyMotion());
     }
   });
 

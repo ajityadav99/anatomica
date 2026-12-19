@@ -6,6 +6,7 @@ import { useFrame, ThreeEvent } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
+import { bodyMotion } from '@/lib/bodyMotion';
 import {
   REPRODUCTIVE_COLORS,
   type ReproductiveKind,
@@ -376,7 +377,7 @@ function FemalePartitionRenderer({
 
   useFrame(() => {
     if (selectedMeshRef.current) {
-      const s = 1 + Math.sin(Date.now() * 0.003) * 0.015;
+      const s = 1 + Math.sin(Date.now() * 0.003) * 0.015 * bodyMotion();
       selectedMeshRef.current.scale.setScalar(s);
     }
   });

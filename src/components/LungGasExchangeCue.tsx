@@ -102,7 +102,8 @@ export default function LungGasExchangeCue() {
   useFrame((state) => {
     const mesh = meshRef.current;
     if (!mesh) return;
-    const show = enabled && exchangeEnabled;
+    // Hidden in the explode view, where the lungs aren't in their normal place
+    const show = enabled && exchangeEnabled && !useAnatomyStore.getState().explodeMode;
     if (!show) {
       if (mesh.visible) mesh.visible = false;
       return;

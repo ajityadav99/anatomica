@@ -6,6 +6,7 @@ import { useFrame, ThreeEvent } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
+import { bodyMotion } from '@/lib/bodyMotion';
 import {
   URINARY_COLORS,
   getUrinaryById,
@@ -386,7 +387,7 @@ function RegionalUrinaryRenderer({
       if (mesh === selectedMeshRef.current) return;
       if (doPeristalsis) {
         const offset = id.endsWith('_r') ? Math.PI : 0;
-        const s = 1 + Math.sin(peristalsisPhase + offset) * 0.008;
+        const s = 1 + Math.sin(peristalsisPhase + offset) * 0.008 * bodyMotion();
         mesh.scale.setScalar(s);
       } else if (mesh.scale.x !== 1) {
         mesh.scale.setScalar(1);
@@ -394,7 +395,7 @@ function RegionalUrinaryRenderer({
     });
 
     if (selectedMeshRef.current) {
-      selectedMeshRef.current.scale.setScalar(1 + Math.sin(now * 0.003) * 0.015);
+      selectedMeshRef.current.scale.setScalar(1 + Math.sin(now * 0.003) * 0.015 * bodyMotion());
     }
   });
 

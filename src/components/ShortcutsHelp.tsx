@@ -7,6 +7,8 @@ const shortcuts = [
   { keys: ['R'], description: 'Reset view (overview)' },
   { keys: ['G'], description: 'Toggle male/female' },
   { keys: ['X'], description: 'Toggle X-ray mode' },
+  { keys: ['C'], description: 'Cross-section on/off' },
+  { keys: ['V'], description: 'Explode view on/off' },
   { keys: ['['], description: 'Decrease skin opacity' },
   { keys: [']'], description: 'Increase skin opacity' },
   { keys: ['1'], description: CAMERA_PRESETS[0].name },

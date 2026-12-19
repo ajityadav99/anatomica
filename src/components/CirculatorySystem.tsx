@@ -6,6 +6,7 @@ import { useFrame, ThreeEvent } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
+import { bodyMotion } from '@/lib/bodyMotion';
 import { VESSEL_COLORS, getVesselById } from '@/data/vesselMetadata';
 import { AT_SCALE, AT_ROTATION, AT_POSITION } from './anatomicaTransforms';
 import { getDracoLoader } from './dracoLoader';
@@ -429,7 +430,7 @@ function RegionalVesselRenderer({
     });
     if (selectedMeshRef.current) {
       const t = Date.now() * 0.003;
-      selectedMeshRef.current.scale.setScalar(1 + Math.sin(t) * 0.015);
+      selectedMeshRef.current.scale.setScalar(1 + Math.sin(t) * 0.015 * bodyMotion());
     }
     if (heartbeatGroupRef.current && region === 'heart' && heartbeatEnabled) {
       // Systolic contraction → diastolic relaxation, shaped so the contraction
@@ -438,7 +439,7 @@ function RegionalVesselRenderer({
       // arterial blood-flow surge can lock to the same beat. Date.now keeps
       // the heart and the flow particles on one shared clock.
       const phase = cardiacPhase(Date.now() * 0.001);
-      heartbeatGroupRef.current.scale.setScalar(1 + heartScaleDelta(phase));
+      heartbeatGroupRef.current.scale.setScalar(1 + heartScaleDelta(phase) * bodyMotion());
     } else if (heartbeatGroupRef.current && heartbeatGroupRef.current.scale.x !== 1) {
       heartbeatGroupRef.current.scale.setScalar(1);
     }

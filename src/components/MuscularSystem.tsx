@@ -6,6 +6,7 @@ import { useFrame, ThreeEvent } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
+import { bodyMotion } from '@/lib/bodyMotion';
 import {
   ALL_MUSCLES,
   MuscleData,
@@ -707,6 +708,10 @@ function RegionalMuscleRenderer({
         child.material = MATERIALS.muscle;
         child.castShadow = true;
         child.receiveShadow = true;
+        // The head and neck file comes without normals. All muscles share one
+        // material, so depending on which file loads first, the face would be
+        // almost black or the other muscles would be drawn with flat facets.
+        if (!child.geometry.attributes.normal) child.geometry.computeVertexNormals();
         // Defensive: some source GLBs (especially Z-Anatomy derivatives) can
         // author root nodes with visible=false. Force every muscle mesh
         // visible so classification is the sole source of truth.
@@ -843,7 +848,7 @@ function RegionalMuscleRenderer({
     });
     if (selectedMeshRef.current) {
       const t = Date.now() * 0.003;
-      selectedMeshRef.current.scale.setScalar(1 + Math.sin(t) * 0.015);
+      selectedMeshRef.current.scale.setScalar(1 + Math.sin(t) * 0.015 * bodyMotion());
     }
   });
 
@@ -959,7 +964,7 @@ function ProceduralMuscleMesh({
   useFrame(() => {
     if (meshRef.current && isSelected) {
       const t = Date.now() * 0.003;
-      meshRef.current.scale.setScalar(1 + Math.sin(t) * 0.015);
+      meshRef.current.scale.setScalar(1 + Math.sin(t) * 0.015 * bodyMotion());
     } else if (meshRef.current) {
       meshRef.current.scale.setScalar(1);
     }

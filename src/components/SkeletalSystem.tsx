@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { useFrame, useLoader, ThreeEvent } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
+import { bodyMotion } from '@/lib/bodyMotion';
 import { ALL_BONES, BoneData, BONE_COLORS } from '@/data/boneMetadata';
 import {
   AT_SCALE,
@@ -230,7 +231,7 @@ function GlbBoneMesh({
   useFrame(() => {
     if (groupRef.current && isSelected) {
       const t = Date.now() * 0.003;
-      const pulse = 1 + Math.sin(t) * 0.015;
+      const pulse = 1 + Math.sin(t) * 0.015 * bodyMotion();
       groupRef.current.scale.setScalar(pulse);
     } else if (groupRef.current) {
       groupRef.current.scale.setScalar(1);
@@ -253,6 +254,7 @@ function GlbBoneMesh({
   return (
     <group
       ref={groupRef}
+      userData={{ boneId: bone.id }}
       onClick={handleClick}
       onPointerOver={handlePointerOver}
       onPointerOut={handlePointerOut}
@@ -289,7 +291,7 @@ function ProceduralBoneMesh({
   useFrame(() => {
     if (meshRef.current && isSelected) {
       const t = Date.now() * 0.003;
-      meshRef.current.scale.setScalar(1 + Math.sin(t) * 0.015);
+      meshRef.current.scale.setScalar(1 + Math.sin(t) * 0.015 * bodyMotion());
     } else if (meshRef.current) {
       meshRef.current.scale.setScalar(1);
     }
@@ -312,7 +314,7 @@ function ProceduralBoneMesh({
   );
 
   return (
-    <group position={bone.position} rotation={bone.rotation}>
+    <group position={bone.position} rotation={bone.rotation} userData={{ boneId: bone.id }}>
       <mesh
         ref={meshRef}
         geometry={geometry}

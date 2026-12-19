@@ -465,31 +465,33 @@ export default function NephronInset() {
       )}
 
       {/* Floating label above the inset. */}
-      <Html
-        position={[0, TARGET_HEIGHT_CM * 0.6, 0]}
-        center
-        distanceFactor={60}
-        zIndexRange={[40, 0]}
-      >
-        <div
-          style={{
-            padding: '4px 10px',
-            background: 'rgba(8, 14, 24, 0.78)',
-            border: '1px solid rgba(255,255,255,0.18)',
-            borderRadius: 6,
-            fontFamily: 'system-ui, -apple-system, sans-serif',
-            fontSize: 11,
-            fontWeight: 600,
-            color: '#e9eef6',
-            whiteSpace: 'nowrap',
-            letterSpacing: 0.4,
-            textTransform: 'uppercase',
-            pointerEvents: 'none',
-          }}
+      {insetVisible && (
+        <Html
+          position={[0, TARGET_HEIGHT_CM * 0.6, 0]}
+          center
+          distanceFactor={60}
+          zIndexRange={[40, 0]}
         >
-          Nephron · magnified inset
-        </div>
-      </Html>
+          <div
+            style={{
+              padding: '4px 10px',
+              background: 'rgba(8, 14, 24, 0.78)',
+              border: '1px solid rgba(255,255,255,0.18)',
+              borderRadius: 6,
+              fontFamily: 'system-ui, -apple-system, sans-serif',
+              fontSize: 11,
+              fontWeight: 600,
+              color: '#e9eef6',
+              whiteSpace: 'nowrap',
+              letterSpacing: 0.4,
+              textTransform: 'uppercase',
+              pointerEvents: 'none',
+            }}
+          >
+            Nephron · magnified inset
+          </div>
+        </Html>
+      )}
 
       {/* Hover tooltip — beside the cursor, in scene-space so it tracks
           the inset rather than the body. */}

@@ -320,7 +320,8 @@ export default function BloodFlowParticles() {
   useFrame((state, delta) => {
     const mesh = meshRef.current;
     if (!mesh) return;
-    if (!bloodFlowEnabled) {
+    // The dots follow the vessels' normal place, so hide them in the explode view
+    if (!bloodFlowEnabled || useAnatomyStore.getState().explodeMode) {
       if (mesh.visible) mesh.visible = false;
       return;
     }

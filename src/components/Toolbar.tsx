@@ -367,7 +367,7 @@ export default function Toolbar() {
         <RotateCcw size={16} />
       </button>
 
-      {/* Cross-section toggle (placeholder) */}
+      {/* Cross-section toggle */}
       <button
         onClick={() => setShowCrossSections(!showCrossSections)}
         className={`p-2 rounded-lg transition-colors ${
@@ -375,12 +375,13 @@ export default function Toolbar() {
             ? 'text-cyan-400 bg-cyan-500/10 border border-cyan-500/20'
             : 'text-gray-500 hover:text-gray-300 hover:bg-[#1e293b]'
         }`}
-        title="Cross-section (coming soon)"
+        title="Cross-section (C)"
+        aria-pressed={showCrossSections}
       >
         <Scissors size={16} />
       </button>
 
-      {/* Explode toggle (placeholder) */}
+      {/* Explode toggle */}
       <button
         onClick={() => setExplodeMode(!explodeMode)}
         className={`p-2 rounded-lg transition-colors ${
@@ -388,7 +389,8 @@ export default function Toolbar() {
             ? 'text-cyan-400 bg-cyan-500/10 border border-cyan-500/20'
             : 'text-gray-500 hover:text-gray-300 hover:bg-[#1e293b]'
         }`}
-        title="Explode view (coming soon)"
+        title="Explode view (V)"
+        aria-pressed={explodeMode}
       >
         <Expand size={16} />
       </button>

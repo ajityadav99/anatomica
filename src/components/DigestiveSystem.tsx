@@ -6,6 +6,7 @@ import { useFrame, ThreeEvent } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
+import { bodyMotion } from '@/lib/bodyMotion';
 import { DIGESTIVE_COLORS, getDigestiveById } from '@/data/digestiveMetadata';
 import { AT_SCALE, AT_ROTATION, AT_POSITION } from './anatomicaTransforms';
 import { getDracoLoader } from './dracoLoader';
@@ -697,7 +698,7 @@ function RegionalDigestiveRenderer({
     });
     if (selectedMeshRef.current) {
       const t = Date.now() * 0.003;
-      selectedMeshRef.current.scale.setScalar(1 + Math.sin(t) * 0.015);
+      selectedMeshRef.current.scale.setScalar(1 + Math.sin(t) * 0.015 * bodyMotion());
     }
     if (peristalsisGroupRef.current && region === 'alimentary' && peristalsisEnabled) {
       // 6 cycles per minute = 0.1 Hz, period 10 s. Gentle ramp using
@@ -706,7 +707,7 @@ function RegionalDigestiveRenderer({
       // safely inside the abdominal cavity.
       const t = Date.now() * 0.001;
       const wave = Math.sin(t * Math.PI * 0.2) * 0.008;
-      peristalsisGroupRef.current.scale.setScalar(1 + wave);
+      peristalsisGroupRef.current.scale.setScalar(1 + wave * bodyMotion());
     } else if (
       peristalsisGroupRef.current && peristalsisGroupRef.current.scale.x !== 1
     ) {

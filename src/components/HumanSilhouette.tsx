@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { useLoader, useFrame } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useAnatomyStore, SKIN_MAX_OPACITY } from '@/store/useAnatomyStore';
+import { SKIN_GROUP } from '@/lib/bodyParts';
 import { attachDracoLoader } from './dracoLoader';
 import { AT_SCALE, AT_POSITION } from './anatomicaTransforms';
 
@@ -280,15 +281,16 @@ function SkinModel({
 
   // ── Dynamic opacity from store (0 → 1 maps to invisible → half-opaque) ──
   useFrame(() => {
-    const { skinOpacity, modestyMode } = useAnatomyStore.getState();
+    const { skinOpacity, modestyMode, explodeMode } = useAnatomyStore.getState();
     for (const m of underwearRef.current) m.visible = modestyMode;
     for (const m of genitalRef.current) m.visible = !modestyMode;
     const glass = glassMaterialRef.current;
     const edge = edgeMaterialRef.current;
     if (!glass || !edge || !groupRef.current) return;
 
-    // Hide completely when opacity is essentially zero
-    groupRef.current.visible = visible && skinOpacity > 0.005;
+    // Hide completely when opacity is essentially zero, or while the parts of
+    // the body are spread out of it
+    groupRef.current.visible = visible && skinOpacity > 0.005 && !explodeMode;
 
     // ── GLASS MATERIAL: smooth ramp from ghost to half-opaque ──
     // t = 0:   invisible (slider 0 %)
@@ -321,7 +323,7 @@ function SkinModel({
     edge.needsUpdate = true;
   });
 
-  return <group ref={groupRef} visible={visible} />;
+  return <group ref={groupRef} name={SKIN_GROUP} visible={visible} />;
 }
 
 // ─── FALLBACK PROCEDURAL SILHOUETTE (capsules) ──────────────────────
@@ -381,10 +383,10 @@ function FallbackSilhouette({ gender }: { gender: 'male' | 'female' }) {
   }, [gender]);
 
   useFrame(() => {
-    const skinOpacity = useAnatomyStore.getState().skinOpacity;
+    const { skinOpacity, explodeMode } = useAnatomyStore.getState();
     const mat = materialRef.current;
     if (!mat || !groupRef.current) return;
-    groupRef.current.visible = skinOpacity > 0.005;
+    groupRef.current.visible = skinOpacity > 0.005 && !explodeMode;
     const t = skinOpacity * SKIN_MAX_OPACITY;
     mat.opacity = t;
     mat.transmission = Math.max(0, 0.35 * (1 - t));
@@ -392,7 +394,7 @@ function FallbackSilhouette({ gender }: { gender: 'male' | 'female' }) {
   });
 
   return (
-    <group ref={groupRef}>
+    <group ref={groupRef} name={SKIN_GROUP}>
       <primitive object={mesh} />
     </group>
   );
@@ -442,6 +444,7 @@ function useModelStatus(gender: 'male' | 'female'): ModelStatus {
 
 export default function HumanSilhouette() {
   const gender = useAnatomyStore((s) => s.gender);
+  const explodeMode = useAnatomyStore((s) => s.explodeMode);
   const maleStatus = useModelStatus('male');
   const femaleStatus = useModelStatus('female');
 
@@ -479,10 +482,11 @@ export default function HumanSilhouette() {
         <FallbackSilhouette gender="female" />
       )}
 
-      {/* Ground grid */}
+      {/* Ground grid (the parts spread down through it in the explode view) */}
       <gridHelper
         args={[200, 20, '#1a3a5c', '#0d1f33']}
         position={[0, feetY, 0]}
+        visible={!explodeMode}
       />
     </group>
   );

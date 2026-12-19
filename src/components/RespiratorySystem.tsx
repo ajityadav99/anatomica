@@ -6,6 +6,7 @@ import { useFrame, ThreeEvent } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
+import { bodyMotion } from '@/lib/bodyMotion';
 import { RESPIRATORY_COLORS, getRespiratoryById } from '@/data/respiratoryMetadata';
 import { AT_SCALE, AT_ROTATION, AT_POSITION } from './anatomicaTransforms';
 import { getDracoLoader } from './dracoLoader';
@@ -618,7 +619,7 @@ function RegionalRespiratoryRenderer({
     });
     if (selectedMeshRef.current) {
       const t = Date.now() * 0.003;
-      selectedMeshRef.current.scale.setScalar(1 + Math.sin(t) * 0.015);
+      selectedMeshRef.current.scale.setScalar(1 + Math.sin(t) * 0.015 * bodyMotion());
     }
     if (breathingGroupRef.current && region === 'lungs' && breathingEnabled) {
       // Tidal inflation (faster inspiration, slower expiration). The exact
@@ -626,7 +627,7 @@ function RegionalRespiratoryRenderer({
       // exchange animation can lock to the same breath. Date.now keeps the
       // lungs and the exchange particles on one shared clock.
       const phase = respiratoryPhase(Date.now() * 0.001);
-      breathingGroupRef.current.scale.setScalar(1 + tidalScaleDelta(phase));
+      breathingGroupRef.current.scale.setScalar(1 + tidalScaleDelta(phase) * bodyMotion());
     } else if (
       breathingGroupRef.current && breathingGroupRef.current.scale.x !== 1
     ) {

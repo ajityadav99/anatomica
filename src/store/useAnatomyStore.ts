@@ -1,4 +1,6 @@
 import { create } from 'zustand';
+import { spreadScopes } from '@/lib/bodySpread';
+import type { CutPlane } from '@/lib/cutPlanes';
 
 export type Gender = 'male' | 'female';
 
@@ -173,13 +175,29 @@ interface AnatomyState {
   resetView: boolean;
   triggerResetView: () => void;
 
-  // Controls
+  // ─── Cross-section and explode views (one at a time) ────────────
   showCrossSections: boolean;
   setShowCrossSections: (v: boolean) => void;
+  cutPlane: CutPlane;
+  setCutPlane: (plane: CutPlane) => void;
+  /** Where each plane cuts, 0 → 1: head to feet, left to right, front to back. */
+  cutDepths: Record<CutPlane, number>;
+  /** Moves the plane in use. */
+  setCutDepth: (depth: number) => void;
+  /** Keep the other side of the cut. */
+  cutFlipped: boolean;
+  toggleCutFlipped: () => void;
   explodeMode: boolean;
   setExplodeMode: (v: boolean) => void;
+  /** 0 = every part in place, 1 = fully spread. */
   explodeIntensity: number;
   setExplodeIntensity: (v: number) => void;
+  /** What to spread; read it with `currentSpreadScope`. */
+  explodeScope: string;
+  setExplodeScope: (scope: string) => void;
+  /** Hide the rest of the body while one system or group of bones is spread. */
+  explodeAlone: boolean;
+  setExplodeAlone: (v: boolean) => void;
 
   // Search
   searchQuery: string;
@@ -959,6 +977,19 @@ interface AnatomyState {
   hydrateLearnProgress: (lessons: string[], quizzes: string[]) => void;
 }
 
+/** The body in one piece: neither cut nor spread. */
+const WHOLE = { showCrossSections: false, explodeMode: false };
+
+/**
+ * What the explode view spreads. Falls back to the whole body when the chosen
+ * system or group of bones has been switched off.
+ */
+export function currentSpreadScope(state: AnatomyState): string {
+  const { systems, bones } = spreadScopes(state.systems, state.visibleBoneRegions);
+  const isOn = [...systems, ...bones].some((scope) => scope.id === state.explodeScope);
+  return isOn ? state.explodeScope : 'body';
+}
+
 export const useAnatomyStore = create<AnatomyState>((set) => ({
   gender: 'male',
   setGender: (gender) => set({ gender }),
@@ -983,14 +1014,28 @@ export const useAnatomyStore = create<AnatomyState>((set) => ({
   activeCameraPreset: null,
   setCameraPreset: (key) => set({ activeCameraPreset: key }),
   resetView: false,
-  triggerResetView: () => set({ resetView: true, activeCameraPreset: '9' }),
+  triggerResetView: () => set({ resetView: true, activeCameraPreset: '9', ...WHOLE }),
 
-  showCrossSections: false,
-  setShowCrossSections: (v) => set({ showCrossSections: v }),
-  explodeMode: false,
-  setExplodeMode: (v) => set({ explodeMode: v }),
-  explodeIntensity: 0,
-  setExplodeIntensity: (v) => set({ explodeIntensity: v }),
+  ...WHOLE,
+  // Both views move the camera themselves, so a camera move under way gives up.
+  setShowCrossSections: (v) => set({ ...WHOLE, showCrossSections: v, activeCameraPreset: null }),
+  cutPlane: 'transverse',
+  setCutPlane: (plane) => set({ cutPlane: plane }),
+  // The sagittal cut starts just beside the midline. Right on it, the plane would
+  // slip between the two halves of the brain.
+  cutDepths: { transverse: 0.28, sagittal: 0.491, coronal: 0.5 },
+  setCutDepth: (depth) => set((s) => ({
+    cutDepths: { ...s.cutDepths, [s.cutPlane]: Math.max(0, Math.min(1, depth)) },
+  })),
+  cutFlipped: false,
+  toggleCutFlipped: () => set((s) => ({ cutFlipped: !s.cutFlipped })),
+  setExplodeMode: (v) => set({ ...WHOLE, explodeMode: v, activeCameraPreset: null }),
+  explodeIntensity: 0.5,
+  setExplodeIntensity: (v) => set({ explodeIntensity: Math.max(0, Math.min(1, v)) }),
+  explodeScope: 'body',
+  setExplodeScope: (scope) => set({ explodeScope: scope }),
+  explodeAlone: true,
+  setExplodeAlone: (v) => set({ explodeAlone: v }),
 
   searchQuery: '',
   setSearchQuery: (q) => set({ searchQuery: q }),
@@ -1502,6 +1547,7 @@ export const useAnatomyStore = create<AnatomyState>((set) => ({
       activeLessonId: id,
       lessonStepIndex: 0,
       showLearnPanel: false,
+      ...WHOLE,
     }),
   nextLessonStep: () =>
     set((state) => ({ lessonStepIndex: state.lessonStepIndex + 1 })),
@@ -1526,6 +1572,7 @@ export const useAnatomyStore = create<AnatomyState>((set) => ({
       quizAnswers: {},
       quizFeedback: {},
       showLearnPanel: false,
+      ...WHOLE,
     }),
   submitQuizAnswer: (questionId, answer, correct) =>
     set((state) => ({

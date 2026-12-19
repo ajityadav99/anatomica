@@ -498,7 +498,8 @@ export default function FoodBolusParticles() {
     if (!bolusMesh || !secretionMesh) return;
 
     const ready =
-      digestiveEnabled && bolusEnabled && curve && waypoints.length >= 2;
+      digestiveEnabled && bolusEnabled && curve && waypoints.length >= 2 &&
+      !useAnatomyStore.getState().explodeMode; // the gut isn't in its normal place
     if (!ready) {
       if (bolusMesh.visible) bolusMesh.visible = false;
       if (secretionMesh.visible) secretionMesh.visible = false;

@@ -11,9 +11,11 @@ import { useAnatomyStore, CAMERA_PRESETS } from '@/store/useAnatomyStore';
  *   1-9 - Camera preset views
  *   G - Toggle gender
  *   X - Toggle X-ray mode
+ *   C - Cross-section on/off
+ *   V - Explode view on/off
  *   [ / ] - Decrease / Increase skin opacity
  *   ? or / - Toggle shortcuts help
- *   Escape - Close panels / deselect bone
+ *   Escape - Close panels / deselect bone / leave the cross-section or explode view
  *   Arrow keys - Pan (handled by OrbitControls natively)
  */
 export default function KeyboardHandler() {
@@ -29,12 +31,20 @@ export default function KeyboardHandler() {
   const skinOpacity = useAnatomyStore((s) => s.skinOpacity);
   const setSkinOpacity = useAnatomyStore((s) => s.setSkinOpacity);
   const searchQuery = useAnatomyStore((s) => s.searchQuery);
+  const showCrossSections = useAnatomyStore((s) => s.showCrossSections);
+  const setShowCrossSections = useAnatomyStore((s) => s.setShowCrossSections);
+  const explodeMode = useAnatomyStore((s) => s.explodeMode);
+  const setExplodeMode = useAnatomyStore((s) => s.setExplodeMode);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Don't intercept if typing in an input
+      // Leave browser shortcuts such as Ctrl+C alone
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      // Don't intercept typing (sliders and tick boxes don't take letters)
       const target = e.target as HTMLElement;
-      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return;
+      const takesLetters = !(target instanceof HTMLInputElement && ['range', 'checkbox'].includes(target.type));
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) && takesLetters) return;
 
       const key = e.key.toLowerCase();
 
@@ -66,6 +76,18 @@ export default function KeyboardHandler() {
         return;
       }
 
+      // Cross-section and explode views
+      if (key === 'c') {
+        e.preventDefault();
+        setShowCrossSections(!showCrossSections);
+        return;
+      }
+      if (key === 'v') {
+        e.preventDefault();
+        setExplodeMode(!explodeMode);
+        return;
+      }
+
       // Shortcuts help
       if (key === '?' || (key === '/' && !e.shiftKey)) {
         e.preventDefault();
@@ -90,8 +112,12 @@ export default function KeyboardHandler() {
         if (selectedBoneId) {
           setSelectedBoneId(null);
           setShowBoneInfoPanel(false);
-        } else {
+        } else if (showShortcutsHelp) {
           setShowShortcutsHelp(false);
+        } else if (showCrossSections) {
+          setShowCrossSections(false);
+        } else {
+          setExplodeMode(false);
         }
         return;
       }
@@ -99,7 +125,7 @@ export default function KeyboardHandler() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [setCameraPreset, triggerResetView, toggleGender, toggleXrayMode, showShortcutsHelp, setShowShortcutsHelp, selectedBoneId, setSelectedBoneId, setShowBoneInfoPanel, skinOpacity, setSkinOpacity, searchQuery]);
+  }, [setCameraPreset, triggerResetView, toggleGender, toggleXrayMode, showShortcutsHelp, setShowShortcutsHelp, selectedBoneId, setSelectedBoneId, setShowBoneInfoPanel, skinOpacity, setSkinOpacity, searchQuery, showCrossSections, setShowCrossSections, explodeMode, setExplodeMode]);
 
   return null;
 }

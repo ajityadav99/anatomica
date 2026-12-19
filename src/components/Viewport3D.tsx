@@ -25,6 +25,7 @@ import EndocrineSystem from './EndocrineSystem';
 import IntegumentarySystem from './IntegumentarySystem';
 import ArticularSystem from './ArticularSystem';
 import FasciaSystem from './FasciaSystem';
+import BodyViews from './BodyViews';
 import ModelErrorBoundary from './ModelErrorBoundary';
 
 /**
@@ -138,6 +139,9 @@ export default function Viewport3D() {
               showing superficial fascia, deep investing fascia,
               intermuscular septa, and epi/peri/endomysium sheaths. */}
           <ModelErrorBoundary name="FasciaSystem"><FasciaSystem /></ModelErrorBoundary>
+
+          {/* Cross-section and explode views: both act on the systems above. */}
+          <ModelErrorBoundary name="BodyViews"><BodyViews /></ModelErrorBoundary>
 
           {/* Environment map for glass-like reflections on the body */}
           {/* Self-hosted copy of drei's "city" preset (Poly Haven, CC0), so the

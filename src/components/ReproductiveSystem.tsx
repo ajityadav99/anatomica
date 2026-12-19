@@ -6,6 +6,7 @@ import { useFrame, ThreeEvent } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
+import { bodyMotion } from '@/lib/bodyMotion';
 import {
   REPRODUCTIVE_COLORS,
   getReproductiveById,
@@ -403,7 +404,7 @@ function RegionalReproductiveRenderer({
       if (mesh.scale.x !== 1) mesh.scale.setScalar(1);
     });
     if (selectedMeshRef.current) {
-      selectedMeshRef.current.scale.setScalar(1 + Math.sin(now * 0.003) * 0.015);
+      selectedMeshRef.current.scale.setScalar(1 + Math.sin(now * 0.003) * 0.015 * bodyMotion());
     }
   });
 

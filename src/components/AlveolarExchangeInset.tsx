@@ -367,29 +367,33 @@ export default function AlveolarExchangeInset() {
       </group>
 
       {/* Labels (anchored outside the turntable group so they stay readable) */}
-      <Html position={[0, ALV_CENTER.y + ALV_RADIUS + 6, 0]} center distanceFactor={70}>
-        <div style={labelStyle('#f6cccc')}>Alveolus (air sac)</div>
-      </Html>
-      <Html position={[CAP_X1 + 6, CAP_Y - 1, 0]} center distanceFactor={70}>
-        <div style={labelStyle('#c45b5b')}>Pulmonary capillary</div>
-      </Html>
-      <Html position={[CAP_X0 - 8, CAP_Y + 4, 0]} center distanceFactor={70}>
-        <div style={labelStyle('#ff8a93')}>Red blood cell</div>
-      </Html>
-      <Html position={[-9, 1, 0]} center distanceFactor={60}>
-        <div style={chipStyle(O2_COLOR)}>O₂ in →</div>
-      </Html>
-      <Html position={[10, 4, 0]} center distanceFactor={60}>
-        <div style={chipStyle(CO2_COLOR)}>← CO₂ out</div>
-      </Html>
-      <Html position={[0, CAP_Y - 10, 0]} center distanceFactor={80}>
-        <div style={captionStyle}>
-          <strong>Respiratory membrane</strong> — O₂ diffuses into the blood,
-          CO₂ diffuses out. The red blood cell enters blue and leaves red.
-          <br />
-          <span style={{ color: '#9fb0c8' }}>{breathLabel}</span>
-        </div>
-      </Html>
+      {insetVisible && (
+        <>
+          <Html position={[0, ALV_CENTER.y + ALV_RADIUS + 6, 0]} center distanceFactor={70}>
+            <div style={labelStyle('#f6cccc')}>Alveolus (air sac)</div>
+          </Html>
+          <Html position={[CAP_X1 + 6, CAP_Y - 1, 0]} center distanceFactor={70}>
+            <div style={labelStyle('#c45b5b')}>Pulmonary capillary</div>
+          </Html>
+          <Html position={[CAP_X0 - 8, CAP_Y + 4, 0]} center distanceFactor={70}>
+            <div style={labelStyle('#ff8a93')}>Red blood cell</div>
+          </Html>
+          <Html position={[-9, 1, 0]} center distanceFactor={60}>
+            <div style={chipStyle(O2_COLOR)}>O₂ in →</div>
+          </Html>
+          <Html position={[10, 4, 0]} center distanceFactor={60}>
+            <div style={chipStyle(CO2_COLOR)}>← CO₂ out</div>
+          </Html>
+          <Html position={[0, CAP_Y - 10, 0]} center distanceFactor={80}>
+            <div style={captionStyle}>
+              <strong>Respiratory membrane</strong> — O₂ diffuses into the blood,
+              CO₂ diffuses out. The red blood cell enters blue and leaves red.
+              <br />
+              <span style={{ color: '#9fb0c8' }}>{breathLabel}</span>
+            </div>
+          </Html>
+        </>
+      )}
     </group>
   );
 }
