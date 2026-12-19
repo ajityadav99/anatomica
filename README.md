@@ -10,11 +10,11 @@ Anatomica is a browser-based 3D human anatomy atlas. Learners can rotate, isolat
 
 Short clips recorded from the running app (5 seconds each, looping).
 
-| Rotate the body | Skin fades in over the muscles | Heartbeat and blood flow |
-|:---:|:---:|:---:|
-| ![The body rotating with translucent skin and boxer briefs over the skeleton](docs/demos/turntable.gif) | ![Skin opacity slider raised from 0 to 100 % over the muscular system](docs/demos/skin-layers.gif) | ![Cardiovascular system with the heart beating and blood flowing](docs/demos/heartbeat.gif) |
-| **Breathing** | **Peristalsis** | |
-| ![Lungs inflating and deflating](docs/demos/breathing.gif) | ![Digestive tract with peristalsis](docs/demos/peristalsis.gif) | **[Open the live app →](https://anatomica-three.vercel.app)** |
+| Cross-section | Explode view | Rotate the body | Skin fades in over the muscles |
+|:---:|:---:|:---:|:---:|
+| ![A cut moving through the whole body from front to back, showing the muscles, ribs, organs and spine](docs/demos/cross-section.gif) | ![The bones of the skull moving apart and back together](docs/demos/explode-skull.gif) | ![The body rotating with translucent skin and boxer briefs over the skeleton](docs/demos/turntable.gif) | ![Skin opacity slider raised from 0 to 100 % over the muscular system](docs/demos/skin-layers.gif) |
+| **Heartbeat and blood flow** | **Breathing** | **Peristalsis** | |
+| ![Cardiovascular system with the heart beating and blood flowing](docs/demos/heartbeat.gif) | ![Lungs inflating and deflating](docs/demos/breathing.gif) | ![Digestive tract with peristalsis](docs/demos/peristalsis.gif) | **[Open the live app →](https://anatomica-three.vercel.app)** |
 
 ## Screenshots
 
@@ -23,14 +23,18 @@ Short clips recorded from the running app (5 seconds each, looping).
 | ![Skeletal system](docs/screenshots/skeletal.jpg) | ![Muscular system](docs/screenshots/muscular.jpg) | ![Cardiovascular system with arteries and veins](docs/screenshots/cardiovascular.jpg) | ![Nervous system](docs/screenshots/nervous.jpg) |
 | **Respiratory** | **Digestive** | **Male skin** | **Female skin** |
 | ![Respiratory system](docs/screenshots/respiratory.jpg) | ![Digestive system](docs/screenshots/digestive.jpg) | ![Translucent male skin with sports boxer briefs over the skeleton](docs/screenshots/skin-male.jpg) | ![Translucent female skin with a sports bra and briefs over the skeleton](docs/screenshots/skin-female.jpg) |
+| **Transverse cut** | **Sagittal cut** | **Muscles spread apart** | **Whole body spread apart** |
+| ![The body cut across the chest, showing the lungs, the heart and the muscles around them](docs/screenshots/cut-transverse.jpg) | ![The body cut from front to back, showing the brain, spine, liver and intestines](docs/screenshots/cut-sagittal.jpg) | ![The muscles moved away from the skeleton and organs](docs/screenshots/explode-muscles.jpg) | ![Every part of the body moved away from its neighbours](docs/screenshots/explode-body.jpg) |
 
-Each system can be shown alone or combined with others; the skin screenshots have the optional sports underwear turned on.
+Each system can be shown alone or combined with others. The screenshots with skin have the optional sports underwear turned on.
 
 ## Features
 
 - **13 body systems:** skeletal, muscular, cardiovascular, respiratory, digestive, nervous, endocrine, lymphatic, urinary, reproductive (male and female), integumentary, articular and fascia.
 - **Click any structure** to get its name, Latin term, region and a short description, plus exam-oriented notes.
 - **Hover tooltips, search, hide, isolate:** browse each system as a grouped list and show only the parts you want.
+- **Cross-section view (`C`):** cut the body along a transverse, sagittal or coronal plane, and move the cut with a slider or by dragging its arrow handle. Every system that is switched on is cut cleanly and looks solid: muscle shows its bundles, bone a dense shell around a spongy core, and a hollow organ its wall. Cut faces can be pointed at and clicked like any other part, and the cut can be flipped to see the other side.
+- **Explode view (`V`):** slide the parts away from each other, from 0 % (in place) to 100 % (fully spread). Works for the whole body, for one system, or for one group of bones such as the skull, alone or with the rest of the body around it.
 - **Physiology animations:** heartbeat with oxygenated and deoxygenated blood flow, breathing, peristalsis that moves a food bolus through the gut, and sweat-gland activity.
 - **Microscopic insets:** nephron, neuron and synapse, and alveolar gas exchange.
 - **Skin toggle, opacity slider and X-ray mode** to see inside the body. The skin opacity slider runs from 0 % (invisible) to 100 %, where 100 % is capped at half-opaque, so the anatomy underneath always shows through. The skin starts at 60 % on the slider, a translucent layer with the anatomy visible straight away.
@@ -55,6 +59,7 @@ Each system can be shown alone or combined with others; the skin screenshots hav
 2. **One world frame.** Every system comes from the same Z-Anatomy source body, so a single transform (`src/components/anatomicaTransforms.ts`) puts all systems in place without per-system offset hacks.
 3. **Metadata layer (`src/data/`).** Around 27k lines of curated descriptions map each mesh name to an info-panel entry. A fallback classifier keeps the UI working for parts that are not yet curated.
 4. **Rendering (`src/components/`).** Each system is a React Three Fiber component that loads its models lazily, so the page only downloads the systems you turn on.
+5. **Solid cross-sections (`src/lib/meshSection.ts`, `src/lib/bodyCut.ts`).** The models are surfaces with nothing inside, so clipping alone would leave empty shells. For every part the plane meets, the app works out the outline of the cut, links it into closed loops, sorts outer edges from holes, and fills the area with triangles. A shader then gives each tissue its own texture. Triangles are sorted into thin slabs along the cut, so moving the plane only visits the ones it passes through.
 
 ## Run locally
 
@@ -74,7 +79,7 @@ src/
   components/     3D systems, info panels, toolbar, learn mode
   data/           anatomical metadata per system
   store/          Zustand global state
-  lib/            cardiac and respiratory cycle timing
+  lib/            cross-section and explode geometry, cardiac and respiratory cycle timing
 public/models/    preprocessed, Draco-compressed .glb models (+ ATTRIBUTION.md per system)
 tools/            asset preprocessing and verification scripts
 scripts/          helper scripts
