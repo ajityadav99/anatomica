@@ -20,6 +20,11 @@ import {
 } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 
+// On narrower screens the labels give way to their icons, so that every button
+// stays in reach. The tooltips say what each one does.
+const FROM_1280 = 'hidden xl:inline';
+const FROM_1536 = 'hidden 2xl:inline';
+
 export default function Toolbar() {
   const gender = useAnatomyStore((s) => s.gender);
   const toggleGender = useAnatomyStore((s) => s.toggleGender);
@@ -107,13 +112,13 @@ export default function Toolbar() {
   }, []);
 
   return (
-    <div className="h-14 bg-[#111827]/95 backdrop-blur-sm border-b border-[#1e293b] flex items-center px-4 gap-2 z-30">
+    <div className="h-14 bg-[#111827]/95 backdrop-blur-sm border-b border-[#1e293b] flex items-center px-4 gap-2 whitespace-nowrap z-30">
       {/* Logo */}
       <div className="flex items-center mr-4">
         <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white font-bold text-sm">
           A
         </div>
-        <span className="ml-2 text-white font-semibold tracking-wider text-sm hidden sm:block">
+        <span className="ml-2 text-white font-semibold tracking-wider text-sm hidden xl:block">
           ANATOMICA
         </span>
       </div>
@@ -131,7 +136,7 @@ export default function Toolbar() {
         title="Toggle gender (G)"
       >
         <User size={14} />
-        {gender === 'male' ? 'Male' : 'Female'}
+        <span className={FROM_1280}>{gender === 'male' ? 'Male' : 'Female'}</span>
       </button>
 
       <div className="h-8 w-px bg-[#1e293b] mx-1" />
@@ -147,7 +152,7 @@ export default function Toolbar() {
         title="Toggle X-ray mode (X)"
       >
         <Scan size={14} />
-        X-Ray
+        <span className={FROM_1536}>X-Ray</span>
       </button>
 
       {/* Pulse toggle — single control for the cardiovascular animation. It
@@ -171,11 +176,11 @@ export default function Toolbar() {
             ? heartbeatEnabled
               ? 'Pause heartbeat & blood flow'
               : 'Resume heartbeat & blood flow'
-            : 'Enable cardiovascular system to use'
+            : 'Heartbeat & blood flow: enable the cardiovascular system to use'
         }
       >
         <HeartPulse size={14} />
-        Pulse
+        <span className={FROM_1536}>Pulse</span>
       </button>
 
       {/* Breathe toggle — single control for the respiratory animation. It
@@ -198,11 +203,11 @@ export default function Toolbar() {
             ? breathingEnabled
               ? 'Pause breathing, gas exchange & inset'
               : 'Start breathing, gas exchange & open inset'
-            : 'Enable respiratory system to use'
+            : 'Breathing & gas exchange: enable the respiratory system to use'
         }
       >
         <Wind size={14} />
-        Breathe
+        <span className={FROM_1536}>Breathe</span>
       </button>
 
       {/* Peristalsis toggle — sibling of heartbeat & breathing. Only
@@ -223,11 +228,11 @@ export default function Toolbar() {
             ? peristalsisEnabled
               ? 'Pause peristalsis'
               : 'Resume peristalsis'
-            : 'Enable digestive system to use'
+            : 'Peristalsis: enable the digestive system to use'
         }
       >
         <Utensils size={14} />
-        Peristalsis
+        <span className={FROM_1536}>Peristalsis</span>
       </button>
 
       {/* Sweat pulse toggle — sibling of heartbeat / breathing /
@@ -249,11 +254,11 @@ export default function Toolbar() {
             ? sweatPulseEnabled
               ? 'Pause sweat pulse'
               : 'Resume sweat pulse'
-            : 'Enable integumentary system to use'
+            : 'Sweat pulse: enable the integumentary system to use'
         }
       >
         <Sparkles size={14} />
-        Sweat
+        <span className={FROM_1536}>Sweat</span>
       </button>
 
       <div className="h-8 w-px bg-[#1e293b] mx-1" />
@@ -270,7 +275,7 @@ export default function Toolbar() {
         aria-pressed={skinVisible}
       >
         {skinVisible ? <Eye size={14} /> : <EyeOff size={14} />}
-        Skin
+        <span className={FROM_1280}>Skin</span>
       </button>
       {/* Modesty toggle: underwear off by default */}
       {(
@@ -285,7 +290,7 @@ export default function Toolbar() {
           aria-pressed={modestyMode}
         >
           <Shirt size={14} />
-          Underwear
+          <span className={FROM_1536}>Underwear</span>
         </button>
       )}
       <div className="flex items-center gap-2 px-2" title="Skin opacity: 0 % invisible, 100 % half-opaque (drag to adjust)">
@@ -323,7 +328,7 @@ export default function Toolbar() {
         title="Open lessons and quizzes"
       >
         <GraduationCap size={14} />
-        Learn
+        <span className={FROM_1280}>Learn</span>
       </button>
 
       <div className="h-8 w-px bg-[#1e293b] mx-1" />
@@ -409,12 +414,10 @@ export default function Toolbar() {
         />
       </div>
 
-      <div className="flex-1" />
-
       {/* Keyboard shortcuts help */}
       <button
         onClick={() => setShowShortcutsHelp(!showShortcutsHelp)}
-        className={`p-2 rounded-lg transition-colors ${
+        className={`ml-auto p-2 rounded-lg transition-colors ${
           showShortcutsHelp
             ? 'text-cyan-400 bg-cyan-500/10'
             : 'text-gray-500 hover:text-gray-300 hover:bg-[#1e293b]'
