@@ -1,14 +1,16 @@
 'use client';
 
-import { useMemo, useRef, useCallback, useEffect, useState } from 'react';
+import { useMemo, useCallback, useEffect, useState } from 'react';
 import * as THREE from 'three';
-import { useFrame, ThreeEvent } from '@react-three/fiber';
+import { ThreeEvent } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
-import { bodyMotion } from '@/lib/bodyMotion';
+import { nervousKind, nervousSubregion } from '@/lib/nervousKinds';
+import { partId, partName } from '@/lib/partNames';
+import { useParts } from '@/lib/useParts';
 import type { NervousSubregion } from '@/store/useAnatomyStore';
-import { NERVOUS_COLORS, getNervousById } from '@/data/nervousMetadata';
+import { NERVOUS_COLORS, getNervousById, type NervousRegion, type NervousType } from '@/data/nervousMetadata';
 import { AT_SCALE, AT_ROTATION, AT_POSITION } from './anatomicaTransforms';
 import { getDracoLoader } from './dracoLoader';
 
@@ -59,22 +61,6 @@ import { getDracoLoader } from './dracoLoader';
 // Fourteen kinds × {base, hover, selected, xray, xrayHover, xraySelected}.
 // Cached at module scope so material swaps cost a reference change, not
 // a GPU upload.
-
-type NervousKind =
-  | 'brain'
-  | 'cerebellum'
-  | 'brainstem'
-  | 'spinal_cord'
-  | 'meninges'           // DoubleSide
-  | 'ventricle'          // DoubleSide
-  | 'cranial_nerve'
-  | 'spinal_nerve'
-  | 'plexus'             // brighter version of nerve to read against the dense surrounding mat
-  | 'peripheral_nerve'
-  | 'ganglion'
-  | 'autonomic'
-  | 'eye'
-  | 'ear';
 
 // Helpers — same shape as RespiratorySystem.tsx but tuned for the nervous
 // palette. `wet` drives clearcoat (brain has a slight glisten from CSF
@@ -187,7 +173,7 @@ interface MaterialSet {
   xraySelected: THREE.Material;
 }
 
-const MATERIALS: Record<NervousKind, MaterialSet> = {
+const MATERIALS: Record<NervousType, MaterialSet> = {
   // Cortex + spinal cord — warm cream-pink, slight CSF-glisten.
   brain: {
     base: makeBase(NERVOUS_COLORS.brain, { wet: 0.4, subsurface: '#7a3a30' }),
@@ -330,7 +316,7 @@ const MATERIALS: Record<NervousKind, MaterialSet> = {
 };
 
 function resolveMaterial(
-  kind: NervousKind,
+  kind: NervousType,
   isSelected: boolean,
   isHovered: boolean,
   xrayMode: boolean,
@@ -357,173 +343,17 @@ function createGltfLoader(): GLTFLoader {
 //
 // Walk parent chain and find the nearest ancestor whose name ends with
 // `- central` / `- cranial` / `- peripheral` / `- sense`. The dash-prefix
-// word identifies the sub-category, which we then map to one of the
-// fourteen render kinds. `getNodeName` reads `userData.name` first
-// because three.js's GLTFLoader sanitises spaces → underscores and
-// strips `.r` / `.l` from `node.name`.
+// word identifies the sub-category, which lib/nervousKinds.ts then maps to
+// one of the fourteen render kinds.
 
 const DASH_RE = /^(.+?)\s*-\s*(central|cranial|peripheral|sense)\s*$/i;
 
-function getNodeName(node: THREE.Object3D): string {
-  const original = node.userData?.name;
-  if (typeof original === 'string' && original.length > 0) return original;
-  return node.name ?? '';
-}
-
-// Refine a kind hint by leaf-name keywords. Used to (a) pull out plexus
-// meshes from the surrounding spinal-nerve mat, (b) tag named distal
-// nerves as `peripheral_nerve` even though they live under
-// "Spinal nerves - peripheral", and (c) catch Z-Anatomy authoring quirks
-// (e.g. ganglion meshes occasionally parented under the wrong subgroup).
-function refineKindFromLeafName(rawName: string, fallback: NervousKind): NervousKind {
-  const n = rawName.toLowerCase();
-  // Order matters — first match wins. Most specific keywords first.
-  if (/ventricle|ependyma|choroid plexus/.test(n)) return 'ventricle';
-  if (/dura|arachnoid|pia|meninges/.test(n)) return 'meninges';
-  if (/ganglion|ganglia/.test(n)) return 'ganglion';
-  if (/sympathetic|parasympathetic|splanchnic|vagus.*branch|autonomic/.test(n)) return 'autonomic';
-  if (/plexus/.test(n)) return 'plexus';
-  if (
-    /(median|ulnar|radial|musculocutaneous|axillary|sciatic|tibial|fibular|peroneal|femoral|obturator|saphenous|gluteal|pudendal|sural|phrenic|long thoracic|thoracodorsal|suprascapular|dorsal scapular|lateral antebrachial|medial antebrachial|posterior antebrachial|cutaneous antebrachial|brachial cutaneous|intercostal|iliohypogastric|ilioinguinal|genitofemoral) nerve/.test(n)
-  ) {
-    return 'peripheral_nerve';
+function classifyNervousKind(mesh: THREE.Object3D): NervousType | null {
+  for (let node = mesh.parent; node; node = node.parent) {
+    const m = partName(node).match(DASH_RE);
+    if (m) return nervousKind(m[2].toLowerCase() as NervousRegion, m[1].trim(), partName(mesh));
   }
-  if (/cranial nerve|olfactory|optic|oculomotor|trochlear|trigeminal|abducens|facial|vestibulocochlear|glossopharyngeal|vagus|accessory|hypoglossal/.test(n)) {
-    return 'cranial_nerve';
-  }
-  if (/cerebellum|cerebellar|folia|vermis|culmen|lingula/.test(n)) return 'cerebellum';
-  if (/medulla oblongata|pons|midbrain|brainstem|tectum|tegmentum|cerebral peduncle/.test(n)) {
-    return 'brainstem';
-  }
-  if (/spinal cord|funiculus|fasciculus|posterior horn|anterior horn|intermediate zone/.test(n)) {
-    return 'spinal_cord';
-  }
-  if (/cochlea|vestibule|tympanic|auditory tube|semicircular|stapes|incus|malleus|tympani|labyrinth/.test(n)) {
-    return 'ear';
-  }
-  if (/eyeball|sclera|cornea|iris|lens|retina|vitreous|choroid|ciliary|pupillary|zonular|lacrimal|nasolacrimal|conjunctiva|eyelid/.test(n)) {
-    return 'eye';
-  }
-  if (/cerebrum|cerebral|cortex|gyrus|sulcus|frontal lobe|parietal lobe|temporal lobe|occipital lobe|insula|limbic|telencephalon|diencephalon|thalamus|hypothalamus|striatum|caudate|putamen|globus|amygdala|hippocampus|fornix|corpus callosum|commissural|projection fibre|forebrain/.test(n)) {
-    return 'brain';
-  }
-  return fallback;
-}
-
-function classifyNervousKind(mesh: THREE.Object3D): NervousKind | null {
-  // Walk ancestors to find the dash-suffix region & subgroup name.
-  let node: THREE.Object3D | null = mesh.parent;
-  let region: 'central' | 'cranial' | 'peripheral' | 'sense' | null = null;
-  let subgroup = '';
-  while (node) {
-    const m = getNodeName(node).match(DASH_RE);
-    if (m) {
-      subgroup = m[1].trim().toLowerCase();
-      const r = m[2].toLowerCase();
-      region =
-        r === 'central' ? 'central'
-        : r === 'cranial' ? 'cranial'
-        : r === 'peripheral' ? 'peripheral'
-        : 'sense';
-      break;
-    }
-    node = node.parent;
-  }
-  if (!region) return null;
-
-  // Region + subgroup → default kind, then refine by leaf-name keywords.
-  let fallback: NervousKind;
-  if (region === 'central') {
-    if (subgroup === 'cerebellum') fallback = 'cerebellum';
-    else if (subgroup === 'brainstem') fallback = 'brainstem';
-    else if (subgroup === 'spinal cord') fallback = 'spinal_cord';
-    else if (subgroup === 'meninges') fallback = 'meninges';
-    else if (subgroup === 'ependyma') fallback = 'ventricle';
-    else fallback = 'brain'; // cerebrum + reticular + grey/white matter
-  } else if (region === 'cranial') {
-    fallback = 'cranial_nerve';
-  } else if (region === 'peripheral') {
-    if (subgroup === 'autonomic') fallback = 'autonomic';
-    else if (subgroup === 'ganglia') fallback = 'ganglion';
-    else fallback = 'spinal_nerve';
-  } else {
-    // sense region — eye vs ear by subgroup name
-    if (
-      subgroup === 'external ear'
-      || subgroup === 'middle ear'
-      || subgroup === 'internal ear'
-    ) {
-      fallback = 'ear';
-    } else {
-      fallback = 'eye';
-    }
-  }
-
-  // Final refinement by leaf-name keywords (catches plexus meshes
-  // inside "Spinal nerves -peripheral" subgroup, named peripheral
-  // nerves, etc.).
-  return refineKindFromLeafName(getNodeName(mesh), fallback);
-}
-
-// Map a mesh's (region, kind) pair to one of the 9 sub-region toggle
-// keys, or null if it lives directly under a region master without a
-// finer-grain toggle (cranial nerves are gated by their region master
-// alone — there is no per-CN sub-toggle in the coarse hierarchy the
-// user signed off on).
-//
-// Order matters: kind-based rules win over region-based rules so that a
-// plexus mesh authored inside the "Spinal nerves" subgroup still routes
-// to `pns_plexuses` rather than `pns_spinal_nerves`. Same logic for
-// meninges/ventricle (always `cns_meninges`) and autonomic/ganglion
-// (always `pns_autonomic`/`pns_ganglia`).
-function classifyNervousSubregion(
-  region: 'central' | 'cranial' | 'peripheral' | 'sense',
-  kind: NervousKind,
-): NervousSubregion | null {
-  // Kind-driven rules first — these win regardless of which subgroup the
-  // mesh was authored under.
-  if (kind === 'plexus') return 'pns_plexuses';
-  if (kind === 'meninges' || kind === 'ventricle') return 'cns_meninges';
-  if (kind === 'autonomic') return 'pns_autonomic';
-  if (kind === 'ganglion') return 'pns_ganglia';
-  if (kind === 'ear') return 'sense_ear';
-  if (kind === 'eye') return 'sense_eye';
-
-  // Region-driven fallbacks for the remaining kinds.
-  if (region === 'central') {
-    if (kind === 'spinal_cord') return 'cns_cord';
-    // brain / cerebellum / brainstem all roll up into the single
-    // `cns_brain` toggle per the coarse-hierarchy spec.
-    return 'cns_brain';
-  }
-  if (region === 'peripheral') {
-    // Default for anything in the peripheral region that wasn't already
-    // pinned to plexus / autonomic / ganglion / meninges by kind.
-    return 'pns_spinal_nerves';
-  }
-  // Cranial nerves have no sub-toggle.
   return null;
-}
-
-// Slug conversion — mirrors MuscularSystem.tsx's slugifyName so the ids
-// in `nervousMetadata.ts` line up with what the runtime produces from
-// raw mesh names (e.g. "Median nerve.r" → "median_nerve_r").
-function sideFromName(n: string): 'left' | 'right' | 'center' {
-  if (/\.r\s*$/.test(n)) return 'right';
-  if (/\.l\s*$/.test(n)) return 'left';
-  return 'center';
-}
-
-function slugifyName(raw: string): string {
-  const side = sideFromName(raw);
-  const base = raw.replace(/\.(r|l)\s*$/, '').trim();
-  const slug = base
-    .toLowerCase()
-    .replace(/​/g, '')
-    .replace(/[()']/g, '')
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '');
-  return side === 'left' ? `${slug}_l` : side === 'right' ? `${slug}_r` : slug;
 }
 
 // ─── REGIONAL NERVOUS RENDERER ──────────────────────────────────────
@@ -631,19 +461,15 @@ function RegionalNervousRenderer({
   // Classify + tag every mesh in the loaded scene. Clone first because
   // GLTFLoader caches the parsed scene and reusing it across mounts
   // would cross-contaminate userData / materials.
-  const { processedScene, partMeshes, kindByMesh, subregionByMesh } = useMemo(() => {
+  const { processedScene, kindByMesh } = useMemo(() => {
     if (!gltf) {
       return {
         processedScene: null as THREE.Object3D | null,
-        partMeshes: new Map<string, THREE.Mesh>(),
-        kindByMesh: new Map<THREE.Mesh, NervousKind>(),
-        subregionByMesh: new Map<THREE.Mesh, NervousSubregion | null>(),
+        kindByMesh: new Map<THREE.Mesh, NervousType>(),
       };
     }
     const cloned = gltf.scene.clone(true);
-    const partMeshes = new Map<string, THREE.Mesh>();
-    const kindByMesh = new Map<THREE.Mesh, NervousKind>();
-    const subregionByMesh = new Map<THREE.Mesh, NervousSubregion | null>();
+    const kindByMesh = new Map<THREE.Mesh, NervousType>();
     let unclassified = 0;
 
     cloned.traverse((child) => {
@@ -654,20 +480,14 @@ function RegionalNervousRenderer({
         unclassified++;
         return;
       }
-      const raw = getNodeName(child);
-      const id = slugifyName(raw);
-      const subregion = classifyNervousSubregion(region, kind);
-      child.userData.nervousId = id;
+      child.userData.nervousId = partId(partName(child));
       child.userData.nervousKind = kind;
-      child.userData.nervousSubregion = subregion;
+      child.userData.nervousSubregion = nervousSubregion(region, kind);
       child.material = MATERIALS[kind].base;
       child.castShadow = true;
       child.receiveShadow = true;
       child.visible = true;
-      // First-wins ID resolution (mirrors RespiratorySystem).
-      if (!partMeshes.has(id)) partMeshes.set(id, child);
       kindByMesh.set(child, kind);
-      subregionByMesh.set(child, subregion);
     });
 
     // Defensive: force every non-mesh ancestor visible.
@@ -688,74 +508,23 @@ function RegionalNervousRenderer({
       // eslint-disable-next-line no-console
       console.warn(
         `[NervousSystem:${region}] classified ${url.split('/').pop()} — ` +
-          `${partMeshes.size} parts, ${unclassified} unclassified · ` +
+          `${kindByMesh.size} meshes, ${unclassified} unclassified · ` +
           `bbox x[${min.x.toFixed(2)}..${max.x.toFixed(2)}] ` +
           `y[${min.y.toFixed(2)}..${max.y.toFixed(2)}] ` +
           `z[${min.z.toFixed(2)}..${max.z.toFixed(2)}]`,
       );
     }
 
-    return { processedScene: cloned, partMeshes, kindByMesh, subregionByMesh };
+    return { processedScene: cloned, kindByMesh };
   }, [gltf, region, url]);
 
-  // Material swap when selection / hover / xray changes. O(n) — fine
-  // even for the largest GLB. Same pass also drives per-mesh visibility
-  // so we never traverse twice.
-  //
-  // Visibility precedence (highest priority first):
-  //   1. Isolate — when set, only the isolated mesh is visible.
-  //   2. Per-mesh hidden set (from InfoPanel eye-toggle).
-  //   3. Sub-region toggle — meshes whose classified sub-region key is
-  //      not in `visibleSubregions` are hidden. Meshes that don't map to
-  //      any sub-region (cranial nerves) skip this check entirely.
-  const hiddenSet = useMemo(() => new Set(hiddenIds), [hiddenIds]);
-  const subregionSet = useMemo(() => new Set(visibleSubregions), [visibleSubregions]);
-  useEffect(() => {
-    partMeshes.forEach((mesh, id) => {
-      const kind = kindByMesh.get(mesh);
-      if (!kind) return;
-      const isSelected = id === selectedId;
-      const isHovered = id === hoveredId;
-      mesh.material = resolveMaterial(kind, isSelected, isHovered, xrayMode);
-      if (isolatedId !== null) {
-        mesh.visible = id === isolatedId;
-        return;
-      }
-      if (hiddenSet.has(id)) {
-        mesh.visible = false;
-        return;
-      }
-      const subregion = subregionByMesh.get(mesh);
-      // Meshes without a sub-region (e.g. cranial nerves) are gated only
-      // by their region master at the GLB-load level, so they pass
-      // through here as visible.
-      if (subregion && !subregionSet.has(subregion)) {
-        mesh.visible = false;
-        return;
-      }
-      mesh.visible = true;
-    });
-  }, [partMeshes, kindByMesh, subregionByMesh, selectedId, hoveredId, xrayMode, hiddenSet, subregionSet, isolatedId]);
-
-  // Selected-mesh pulse — subtle scale wobble, identical pattern to
-  // RespiratorySystem and CirculatorySystem.
-  const selectedMeshRef = useRef<THREE.Mesh | null>(null);
-  useEffect(() => {
-    selectedMeshRef.current =
-      selectedId ? (partMeshes.get(selectedId) ?? null) : null;
-  }, [partMeshes, selectedId]);
-
-  useFrame(() => {
-    partMeshes.forEach((mesh) => {
-      if (mesh !== selectedMeshRef.current && mesh.scale.x !== 1) {
-        mesh.scale.setScalar(1);
-      }
-    });
-    if (selectedMeshRef.current) {
-      const t = Date.now() * 0.003;
-      selectedMeshRef.current.scale.setScalar(1 + Math.sin(t) * 0.015 * bodyMotion());
-    }
-  });
+  // Parts outside every sub-region, such as the cranial nerves, only follow
+  // the switch of their region.
+  const isOn = useCallback((mesh: THREE.Mesh) => {
+    const subregion = mesh.userData.nervousSubregion as NervousSubregion | null;
+    return !subregion || visibleSubregions.includes(subregion);
+  }, [visibleSubregions]);
+  useParts('nervous', kindByMesh, { selectedId, hoveredId, isolatedId, hiddenIds, xrayMode }, resolveMaterial, isOn);
 
   const handleClick = useCallback(
     (e: ThreeEvent<MouseEvent>) => {

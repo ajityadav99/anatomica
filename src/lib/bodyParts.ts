@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { ALL_BONES, type BoneRegion } from '@/data/boneMetadata';
+import { partRoot } from './partNames';
 
 /**
  * ANATOMICA — the body as a list of separate parts
@@ -68,22 +69,16 @@ function isHollow({ userData }: THREE.Object3D): boolean {
 
 const boneRegions = new Map(ALL_BONES.map((bone) => [bone.id, bone.region]));
 
-const isPartMesh = (object: THREE.Object3D): object is THREE.Mesh =>
+/** A mesh that draws (a piece of) a part, and not dots or an outline. */
+export const isPartMesh = (object: THREE.Object3D): object is THREE.Mesh =>
   object instanceof THREE.Mesh &&
   !(object instanceof THREE.InstancedMesh) &&
   !(object.material as THREE.MeshBasicMaterial).wireframe;
 
-/** The object that stands for the whole part a mesh belongs to. */
-function partRoot(mesh: THREE.Mesh, isBone: boolean): THREE.Object3D {
-  if (isBone) {
-    for (let o: THREE.Object3D | null = mesh; o; o = o.parent) if (o.userData.boneId) return o;
-    return mesh;
-  }
-  // The model loader wraps a part made of several pieces in a named group; the
-  // pieces themselves carry no name of their own.
-  const parent = mesh.parent as THREE.Group | null;
-  const isPiece = parent?.isGroup && parent.userData.name && !mesh.userData.name;
-  return isPiece ? parent! : mesh;
+/** The object that stands for the whole bone a mesh belongs to. */
+function boneRoot(mesh: THREE.Mesh): THREE.Object3D {
+  for (let o: THREE.Object3D | null = mesh; o; o = o.parent) if (o.userData.boneId) return o;
+  return mesh;
 }
 
 /** The visible body parts, re-read only when something appears or disappears. */
@@ -115,7 +110,7 @@ export class BodyPartList {
       const byRoot = new Map<THREE.Object3D, BodyPart>();
       group.traverseVisible((object) => {
         if (!isPartMesh(object)) return;
-        const root = partRoot(object, info.tissue === 'bone');
+        const root = info.tissue === 'bone' ? boneRoot(object) : partRoot(object);
         let part = byRoot.get(root);
         if (!part) {
           const region = boneRegions.get(root.userData.boneId as string) ?? null;

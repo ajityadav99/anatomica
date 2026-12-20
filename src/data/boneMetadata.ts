@@ -1788,18 +1788,6 @@ export function getBoneById(id: string): BoneData | undefined {
   return ALL_BONES.find((b) => b.id === id);
 }
 
-/** Search bones by name or latin name */
-export function searchBones(query: string): BoneData[] {
-  const q = query.toLowerCase();
-  return ALL_BONES.filter(
-    (b) =>
-      b.name.toLowerCase().includes(q) ||
-      b.latin.toLowerCase().includes(q) ||
-      b.landmarks.some((l) => l.toLowerCase().includes(q)) ||
-      b.clinicalNotes.toLowerCase().includes(q)
-  );
-}
-
 /** Get total bone count */
 export function getTotalBoneCount(): number {
   return ALL_BONES.length;

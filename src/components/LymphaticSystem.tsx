@@ -1,12 +1,13 @@
 'use client';
 
-import { useMemo, useRef, useCallback, useEffect, useState } from 'react';
+import { useMemo, useCallback, useEffect, useState } from 'react';
 import * as THREE from 'three';
-import { useFrame, ThreeEvent } from '@react-three/fiber';
+import { ThreeEvent } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
-import { bodyMotion } from '@/lib/bodyMotion';
+import { partId, partName } from '@/lib/partNames';
+import { useParts } from '@/lib/useParts';
 import {
   LYMPHATIC_COLORS,
   getLymphaticById,
@@ -231,31 +232,6 @@ function classifyKind(name: string): LymphaticKind {
   return 'node_abdominal';
 }
 
-// ─── SLUG HELPERS ─────────────────────────────────────────────────────
-
-function getNodeName(node: THREE.Object3D): string {
-  const u = node.userData?.name;
-  return typeof u === 'string' && u.length > 0 ? u : node.name ?? '';
-}
-
-function sideFromName(n: string): 'left' | 'right' | 'center' {
-  if (/\.r\s*$/i.test(n)) return 'right';
-  if (/\.l\s*$/i.test(n)) return 'left';
-  return 'center';
-}
-
-function slugifyName(raw: string): string {
-  const side = sideFromName(raw);
-  const base = raw.replace(/\.(r|l)\s*$/i, '').trim();
-  const slug = base
-    .toLowerCase()
-    .replace(/​/g, '')
-    .replace(/[()']/g, '')
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '');
-  return side === 'left' ? `${slug}_l` : side === 'right' ? `${slug}_r` : slug;
-}
-
 // ─── REGIONAL RENDERER ─────────────────────────────────────────────────
 
 interface RegionalLymphaticRendererProps {
@@ -308,22 +284,20 @@ function RegionalLymphaticRenderer({
     return () => { cancelled = true; };
   }, [url, region]);
 
-  const { processedScene, meshMap, kindMap } = useMemo(() => {
+  const { processedScene, kindMap } = useMemo(() => {
     if (!gltf) {
       return {
         processedScene: null as THREE.Object3D | null,
-        meshMap: new Map<string, THREE.Mesh>(),
         kindMap: new Map<THREE.Mesh, LymphaticKind>(),
       };
     }
     const cloned = gltf.scene.clone(true);
-    const meshMap = new Map<string, THREE.Mesh>();
     const kindMap = new Map<THREE.Mesh, LymphaticKind>();
 
     cloned.traverse((child) => {
       if (!(child instanceof THREE.Mesh)) return;
-      const raw = getNodeName(child);
-      const id = slugifyName(raw);
+      const raw = partName(child);
+      const id = partId(raw);
       const kind = classifyKind(raw);
       child.userData.lymphId = id;
       child.userData.lymphKind = kind;
@@ -331,7 +305,6 @@ function RegionalLymphaticRenderer({
       child.castShadow = true;
       child.receiveShadow = true;
       child.visible = true;
-      if (!meshMap.has(id)) meshMap.set(id, child);
       kindMap.set(child, kind);
     });
 
@@ -343,46 +316,13 @@ function RegionalLymphaticRenderer({
     if (typeof window !== 'undefined') {
       // eslint-disable-next-line no-console
       console.warn(
-        `[LymphaticSystem:${region}] loaded ${url.split('/').pop()} — ${meshMap.size} leaves`,
+        `[LymphaticSystem:${region}] loaded ${url.split('/').pop()} — ${kindMap.size} meshes`,
       );
     }
-    return { processedScene: cloned, meshMap, kindMap };
+    return { processedScene: cloned, kindMap };
   }, [gltf, url, region]);
 
-  // Visibility: isolate > hidden > normal.
-  useEffect(() => {
-    meshMap.forEach((mesh, id) => {
-      if (isolatedId !== null) {
-        mesh.visible = id === isolatedId;
-      } else {
-        mesh.visible = !hiddenIds.includes(id);
-      }
-    });
-  }, [meshMap, hiddenIds, isolatedId]);
-
-  // Material swaps.
-  useEffect(() => {
-    meshMap.forEach((mesh, id) => {
-      const kind = kindMap.get(mesh);
-      if (!kind) return;
-      mesh.material = resolveMaterial(kind, id === selectedId, id === hoveredId, xrayMode);
-    });
-  }, [meshMap, kindMap, selectedId, hoveredId, xrayMode]);
-
-  // Selection pulse.
-  const selectedMeshRef = useRef<THREE.Mesh | null>(null);
-  useEffect(() => {
-    selectedMeshRef.current = selectedId ? (meshMap.get(selectedId) ?? null) : null;
-  }, [meshMap, selectedId]);
-
-  useFrame(() => {
-    meshMap.forEach((mesh) => {
-      if (mesh !== selectedMeshRef.current && mesh.scale.x !== 1) mesh.scale.setScalar(1);
-    });
-    if (selectedMeshRef.current) {
-      selectedMeshRef.current.scale.setScalar(1 + Math.sin(Date.now() * 0.003) * 0.015 * bodyMotion());
-    }
-  });
+  useParts('lymphatic', kindMap, { selectedId, hoveredId, isolatedId, hiddenIds, xrayMode }, resolveMaterial);
 
   const handleClick = useCallback(
     (e: ThreeEvent<MouseEvent>) => {

@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
+import { titleOf } from '@/lib/structures';
+import NoDescription from './NoDescription';
 import {
   ALL_NERVOUS,
   NERVOUS_COLORS,
@@ -91,14 +93,6 @@ function getSide(slug: string): 'left' | 'right' | 'center' {
   return 'center';
 }
 
-function prettifyNervousSlug(raw: string): string {
-  return raw
-    .replace(/_(r|l)$/i, (_, s) => (s === 'r' ? ' (R)' : ' (L)'))
-    .replace(/_/g, ' ')
-    .replace(/\b\w/g, (c) => c.toUpperCase())
-    .trim();
-}
-
 function kindColor(type: NervousType): string {
   return (NERVOUS_COLORS as unknown as Record<string, string>)[type] ?? '#888';
 }
@@ -147,9 +141,6 @@ function DetailsTab({
             <span className="px-2 py-0.5 bg-[#1e293b] text-gray-400 text-[10px] rounded-full border border-[#2a3a50] capitalize">
               {sideLabel}
             </span>
-            <span className="px-2 py-0.5 bg-amber-500/10 text-amber-300 text-[10px] rounded-full border border-amber-500/20">
-              Uncurated branch
-            </span>
           </div>
         )}
 
@@ -167,25 +158,7 @@ function DetailsTab({
             </p>
           </div>
         ) : (
-          <div className="bg-[#0d1525] border border-[#2a3a50] rounded-lg p-3">
-            <div className="flex items-center gap-2 mb-2">
-              <Info size={12} className="text-amber-400" />
-              <span className="text-amber-300 text-[10px] font-semibold tracking-wider uppercase">
-                Untitled branch
-              </span>
-            </div>
-            <p className="text-xs text-gray-400 leading-relaxed">
-              This structure — <span className="text-gray-200">{fallbackName}</span> —
-              is part of the nervous system but doesn&apos;t have a curated
-              description yet. The Z-Anatomy GLBs ship ~580 leaves; only
-              the ~75 "headline" structures are annotated. To add a
-              curated entry, edit{' '}
-              <code className="text-[10px] text-gray-300 bg-[#1e293b] px-1 rounded">
-                src/data/nervousMetadata.ts
-              </code>
-              .
-            </p>
-          </div>
+          <NoDescription name={fallbackName} system="nervous" />
         )}
       </div>
 
@@ -622,7 +595,7 @@ export default function NervousInfoPanel() {
     setSelectedId(null);
   };
 
-  const fallbackName = selectedId ? prettifyNervousSlug(selectedId) : '';
+  const fallbackName = selectedId ? titleOf('nervous', selectedId) : '';
 
   return (
     <div className="absolute right-0 top-0 w-80 h-full bg-[#111827]/98 backdrop-blur-md border-l border-[#1e293b] z-40 flex flex-col overflow-hidden animate-slide-in-right">

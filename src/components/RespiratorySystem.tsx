@@ -7,6 +7,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
 import { bodyMotion } from '@/lib/bodyMotion';
+import { partId, partName } from '@/lib/partNames';
+import { useParts } from '@/lib/useParts';
 import { RESPIRATORY_COLORS, getRespiratoryById } from '@/data/respiratoryMetadata';
 import { AT_SCALE, AT_ROTATION, AT_POSITION } from './anatomicaTransforms';
 import { getDracoLoader } from './dracoLoader';
@@ -284,12 +286,6 @@ function createGltfLoader(): GLTFLoader {
 
 const DASH_RE = /^(.+?)\s*-\s*(upper|lower|lungs)\s*$/i;
 
-function getNodeName(node: THREE.Object3D): string {
-  const original = node.userData?.name;
-  if (typeof original === 'string' && original.length > 0) return original;
-  return node.name ?? '';
-}
-
 // Convert mesh leaf name to a kind hint — used to refine cartilage vs
 // mucosa within the upper airway (e.g. "Thyroid cartilage" vs
 // "Nasal cavity"). Conservative: defaults to the regional fallback if
@@ -313,7 +309,7 @@ function classifyRespiratoryKind(mesh: THREE.Object3D): RespiratoryKind | null {
   let region: 'upper' | 'lower' | 'lungs' | null = null;
   let subgroup = '';
   while (node) {
-    const m = getNodeName(node).match(DASH_RE);
+    const m = partName(node).match(DASH_RE);
     if (m) {
       subgroup = m[1].trim().toLowerCase();
       const r = m[2].toLowerCase();
@@ -343,29 +339,7 @@ function classifyRespiratoryKind(mesh: THREE.Object3D): RespiratoryKind | null {
 
   // Final refinement by leaf-name keywords (catches mis-grouped cartilages
   // sitting under a mucosal subgroup, etc.).
-  return refineKindFromLeafName(getNodeName(mesh), fallback);
-}
-
-// Slug conversion — mirrors MuscularSystem.tsx's slugifyName so the ids
-// in `respiratoryMetadata.ts` line up with what the runtime produces
-// from raw mesh names (e.g. "Right main bronchus" →
-// "right_main_bronchus").
-function sideFromName(n: string): 'left' | 'right' | 'center' {
-  if (/\.r\s*$/.test(n)) return 'right';
-  if (/\.l\s*$/.test(n)) return 'left';
-  return 'center';
-}
-
-function slugifyName(raw: string): string {
-  const side = sideFromName(raw);
-  const base = raw.replace(/\.(r|l)\s*$/, '').trim();
-  const slug = base
-    .toLowerCase()
-    .replace(/\u200b/g, '')
-    .replace(/[()']/g, '')
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '');
-  return side === 'left' ? `${slug}_l` : side === 'right' ? `${slug}_r` : slug;
+  return refineKindFromLeafName(partName(mesh), fallback);
 }
 
 // ─── PER-REGION FIT TRANSFORM ───────────────────────────────────────
@@ -506,16 +480,14 @@ function RegionalRespiratoryRenderer({
   // GLTFLoader caches the parsed scene and reusing it across mounts (e.g.
   // toggling region visibility) would cross-contaminate userData /
   // materials.
-  const { processedScene, partMeshes, kindByMesh } = useMemo(() => {
+  const { processedScene, kindByMesh } = useMemo(() => {
     if (!gltf) {
       return {
         processedScene: null as THREE.Object3D | null,
-        partMeshes: new Map<string, THREE.Mesh>(),
         kindByMesh: new Map<THREE.Mesh, RespiratoryKind>(),
       };
     }
     const cloned = gltf.scene.clone(true);
-    const partMeshes = new Map<string, THREE.Mesh>();
     const kindByMesh = new Map<THREE.Mesh, RespiratoryKind>();
     let unclassified = 0;
 
@@ -527,19 +499,12 @@ function RegionalRespiratoryRenderer({
         unclassified++;
         return;
       }
-      const raw = getNodeName(child);
-      const id = slugifyName(raw);
-      child.userData.respiratoryId = id;
+      child.userData.respiratoryId = partId(partName(child));
       child.userData.respiratoryKind = kind;
       child.material = MATERIALS[kind].base;
       child.castShadow = true;
       child.receiveShadow = true;
       child.visible = true;
-      // First-wins ID resolution (mirrors CirculatorySystem). The same id
-      // can in theory appear in multiple regions if a mesh straddles
-      // groups, but this is rare — the dash-suffix renamer in the
-      // preprocessor partitions by region.
-      if (!partMeshes.has(id)) partMeshes.set(id, child);
       kindByMesh.set(child, kind);
     });
 
@@ -562,46 +527,17 @@ function RegionalRespiratoryRenderer({
       // eslint-disable-next-line no-console
       console.warn(
         `[RespiratorySystem:${region}] classified ${url.split('/').pop()} — ` +
-          `${partMeshes.size} parts, ${unclassified} unclassified · ` +
+          `${kindByMesh.size} meshes, ${unclassified} unclassified · ` +
           `bbox x[${min.x.toFixed(2)}..${max.x.toFixed(2)}] ` +
           `y[${min.y.toFixed(2)}..${max.y.toFixed(2)}] ` +
           `z[${min.z.toFixed(2)}..${max.z.toFixed(2)}]`,
       );
     }
 
-    return { processedScene: cloned, partMeshes, kindByMesh };
+    return { processedScene: cloned, kindByMesh };
   }, [gltf, region, url]);
 
-  // Material swap when selection / hover / xray changes. O(n) — fine
-  // even for the largest GLB. Same pass also drives per-mesh visibility
-  // so we never traverse twice: when `isolatedId` is set we hide every
-  // mesh whose slug ≠ isolatedId; otherwise we hide any mesh whose slug
-  // is in `hiddenIds`. Restoring `mesh.visible = true` on the way out is
-  // important — a previously hidden / isolated state may have left the
-  // mesh invisible when isolate is cleared or the slug is unhidden.
-  const hiddenSet = useMemo(() => new Set(hiddenIds), [hiddenIds]);
-  useEffect(() => {
-    partMeshes.forEach((mesh, id) => {
-      const kind = kindByMesh.get(mesh);
-      if (!kind) return;
-      const isSelected = id === selectedId;
-      const isHovered = id === hoveredId;
-      mesh.material = resolveMaterial(kind, isSelected, isHovered, xrayMode);
-      if (isolatedId !== null) {
-        mesh.visible = id === isolatedId;
-      } else {
-        mesh.visible = !hiddenSet.has(id);
-      }
-    });
-  }, [partMeshes, kindByMesh, selectedId, hoveredId, xrayMode, hiddenSet, isolatedId]);
-
-  // Selected-mesh pulse — subtle scale wobble, identical pattern to
-  // MuscularSystem and CirculatorySystem.
-  const selectedMeshRef = useRef<THREE.Mesh | null>(null);
-  useEffect(() => {
-    selectedMeshRef.current =
-      selectedId ? (partMeshes.get(selectedId) ?? null) : null;
-  }, [partMeshes, selectedId]);
+  useParts('respiratory', kindByMesh, { selectedId, hoveredId, isolatedId, hiddenIds, xrayMode }, resolveMaterial);
 
   // Breathing group ref — only the lungs region pulses. Animating the
   // outer group means every lobe / pleura / diaphragm mesh shares one
@@ -612,15 +548,6 @@ function RegionalRespiratoryRenderer({
   // than a metronome.
   const breathingGroupRef = useRef<THREE.Group | null>(null);
   useFrame(() => {
-    partMeshes.forEach((mesh) => {
-      if (mesh !== selectedMeshRef.current && mesh.scale.x !== 1) {
-        mesh.scale.setScalar(1);
-      }
-    });
-    if (selectedMeshRef.current) {
-      const t = Date.now() * 0.003;
-      selectedMeshRef.current.scale.setScalar(1 + Math.sin(t) * 0.015 * bodyMotion());
-    }
     if (breathingGroupRef.current && region === 'lungs' && breathingEnabled) {
       // Tidal inflation (faster inspiration, slower expiration). The exact
       // curve now lives in lib/respiratoryCycle.ts so the alveolar gas-

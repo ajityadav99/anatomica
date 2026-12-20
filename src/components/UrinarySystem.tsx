@@ -1,12 +1,16 @@
 'use client';
 
-import { useMemo, useRef, useCallback, useEffect, useState } from 'react';
+import { useMemo, useCallback, useEffect, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame, ThreeEvent } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
 import { bodyMotion } from '@/lib/bodyMotion';
+import { resizePart } from '@/lib/partLooks';
+import { partId, partName } from '@/lib/partNames';
+import { partsOf } from '@/lib/structures';
+import { useParts } from '@/lib/useParts';
 import {
   URINARY_COLORS,
   getUrinaryById,
@@ -224,31 +228,6 @@ function classifyKind(name: string): UrinaryKind {
   return 'kidney_parenchyma';
 }
 
-// ─── SLUG HELPERS ─────────────────────────────────────────────────────
-
-function getNodeName(node: THREE.Object3D): string {
-  const u = node.userData?.name;
-  return typeof u === 'string' && u.length > 0 ? u : node.name ?? '';
-}
-
-function sideFromName(n: string): 'left' | 'right' | 'center' {
-  if (/\.r\s*$/i.test(n)) return 'right';
-  if (/\.l\s*$/i.test(n)) return 'left';
-  return 'center';
-}
-
-function slugifyName(raw: string): string {
-  const side = sideFromName(raw);
-  const base = raw.replace(/\.(r|l)\s*$/i, '').trim();
-  const slug = base
-    .toLowerCase()
-    .replace(/​/g, '')
-    .replace(/[()']/g, '')
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '');
-  return side === 'left' ? `${slug}_l` : side === 'right' ? `${slug}_r` : slug;
-}
-
 // ─── REGIONAL RENDERER ─────────────────────────────────────────────────
 
 interface RegionalUrinaryRendererProps {
@@ -303,22 +282,20 @@ function RegionalUrinaryRenderer({
     return () => { cancelled = true; };
   }, [url, region]);
 
-  const { processedScene, meshMap, kindMap } = useMemo(() => {
+  const { processedScene, kindMap } = useMemo(() => {
     if (!gltf) {
       return {
         processedScene: null as THREE.Object3D | null,
-        meshMap: new Map<string, THREE.Mesh>(),
         kindMap: new Map<THREE.Mesh, UrinaryKind>(),
       };
     }
     const cloned = gltf.scene.clone(true);
-    const meshMap = new Map<string, THREE.Mesh>();
     const kindMap = new Map<THREE.Mesh, UrinaryKind>();
 
     cloned.traverse((child) => {
       if (!(child instanceof THREE.Mesh)) return;
-      const raw = getNodeName(child);
-      const id = slugifyName(raw);
+      const raw = partName(child);
+      const id = partId(raw);
       const kind = classifyKind(raw);
       child.userData.urinaryId = id;
       child.userData.urinaryKind = kind;
@@ -326,7 +303,6 @@ function RegionalUrinaryRenderer({
       child.castShadow = true;
       child.receiveShadow = true;
       child.visible = true;
-      if (!meshMap.has(id)) meshMap.set(id, child);
       kindMap.set(child, kind);
     });
 
@@ -338,64 +314,26 @@ function RegionalUrinaryRenderer({
     if (typeof window !== 'undefined') {
       // eslint-disable-next-line no-console
       console.warn(
-        `[UrinarySystem:${region}] loaded ${url.split('/').pop()} — ${meshMap.size} leaves`,
+        `[UrinarySystem:${region}] loaded ${url.split('/').pop()} — ${kindMap.size} meshes`,
       );
     }
-    return { processedScene: cloned, meshMap, kindMap };
+    return { processedScene: cloned, kindMap };
   }, [gltf, url, region]);
 
-  // Visibility: isolate > hidden > normal.
-  useEffect(() => {
-    meshMap.forEach((mesh, id) => {
-      if (isolatedId !== null) {
-        mesh.visible = id === isolatedId;
-      } else {
-        mesh.visible = !hiddenIds.includes(id);
-      }
-    });
-  }, [meshMap, hiddenIds, isolatedId]);
+  useParts('urinary', kindMap, { selectedId, hoveredId, isolatedId, hiddenIds, xrayMode }, resolveMaterial);
 
-  // Material swaps.
-  useEffect(() => {
-    meshMap.forEach((mesh, id) => {
-      const kind = kindMap.get(mesh);
-      if (!kind) return;
-      mesh.material = resolveMaterial(kind, id === selectedId, id === hoveredId, xrayMode);
-    });
-  }, [meshMap, kindMap, selectedId, hoveredId, xrayMode]);
-
-  // Selection pulse + ureteric peristalsis.
-  const selectedMeshRef = useRef<THREE.Mesh | null>(null);
-  useEffect(() => {
-    selectedMeshRef.current = selectedId ? (meshMap.get(selectedId) ?? null) : null;
-  }, [meshMap, selectedId]);
-
+  // Ureteric peristalsis: a slow ~3/min wave (0.05 Hz) at ≤ 0.8 % amplitude.
+  // The selected ureter is left out so its selection pulse stays legible.
   useFrame(() => {
-    const now = Date.now();
-    // Ureteric peristalsis: a slow ~3/min wave (0.05 Hz) at ≤ 0.8 %
-    // amplitude. Only applied in the ureters region; the selected mesh
-    // is excluded so the selection pulse stays legible.
-    const doPeristalsis = region === 'ureters' && peristalsis;
-    // Left and right ureters are offset half a cycle so the pair doesn't
-    // pulse in lockstep — reads as two independent pacemakers.
-    let peristalsisPhase = 0;
-    if (doPeristalsis) {
-      peristalsisPhase = now * 0.0005 * Math.PI;
-    }
-
-    meshMap.forEach((mesh, id) => {
-      if (mesh === selectedMeshRef.current) return;
-      if (doPeristalsis) {
-        const offset = id.endsWith('_r') ? Math.PI : 0;
-        const s = 1 + Math.sin(peristalsisPhase + offset) * 0.008 * bodyMotion();
-        mesh.scale.setScalar(s);
-      } else if (mesh.scale.x !== 1) {
-        mesh.scale.setScalar(1);
-      }
-    });
-
-    if (selectedMeshRef.current) {
-      selectedMeshRef.current.scale.setScalar(1 + Math.sin(now * 0.003) * 0.015 * bodyMotion());
+    if (region !== 'ureters') return;
+    const picked = partsOf('urinary', selectedId);
+    for (const mesh of kindMap.keys()) {
+      const id: string = mesh.userData.urinaryId;
+      if (picked.has(id)) continue;
+      // Left and right ureters are offset half a cycle so the pair doesn't
+      // pulse in lockstep — reads as two independent pacemakers.
+      const phase = Date.now() * 0.0005 * Math.PI + (id.endsWith('_r') ? Math.PI : 0);
+      resizePart(mesh, peristalsis ? 1 + Math.sin(phase) * 0.008 * bodyMotion() : 1);
     }
   });
 

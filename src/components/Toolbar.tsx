@@ -3,7 +3,6 @@
 import { useAnatomyStore, CAMERA_PRESETS } from '@/store/useAnatomyStore';
 import {
   RotateCcw,
-  Search,
   Scissors,
   Expand,
   Keyboard,
@@ -19,6 +18,7 @@ import {
   GraduationCap,
 } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
+import SearchBox from './SearchBox';
 
 // On narrower screens the labels give way to their icons, so that every button
 // stays in reach. The tooltips say what each one does.
@@ -30,8 +30,6 @@ export default function Toolbar() {
   const toggleGender = useAnatomyStore((s) => s.toggleGender);
   const triggerResetView = useAnatomyStore((s) => s.triggerResetView);
   const setCameraPreset = useAnatomyStore((s) => s.setCameraPreset);
-  const searchQuery = useAnatomyStore((s) => s.searchQuery);
-  const setSearchQuery = useAnatomyStore((s) => s.setSearchQuery);
   const showCrossSections = useAnatomyStore((s) => s.showCrossSections);
   const setShowCrossSections = useAnatomyStore((s) => s.setShowCrossSections);
   const explodeMode = useAnatomyStore((s) => s.explodeMode);
@@ -112,7 +110,8 @@ export default function Toolbar() {
   }, []);
 
   return (
-    <div className="h-14 bg-[#111827]/95 backdrop-blur-sm border-b border-[#1e293b] flex items-center px-4 gap-2 whitespace-nowrap z-30">
+    // On top of the panels below, so its menus can open over them.
+    <div className="h-14 bg-[#111827]/95 backdrop-blur-sm border-b border-[#1e293b] flex items-center px-4 gap-2 whitespace-nowrap z-60">
       {/* Logo */}
       <div className="flex items-center mr-4">
         <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white font-bold text-sm">
@@ -402,17 +401,7 @@ export default function Toolbar() {
 
       <div className="h-8 w-px bg-[#1e293b] mx-1" />
 
-      {/* Search bar */}
-      <div className="relative flex-1 max-w-xs">
-        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
-        <input
-          type="text"
-          placeholder="Search bones & structures..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full bg-[#0d1525] border border-[#1e293b] rounded-lg pl-9 pr-3 py-1.5 text-xs text-gray-300 placeholder-gray-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition-colors"
-        />
-      </div>
+      <SearchBox />
 
       {/* Keyboard shortcuts help */}
       <button

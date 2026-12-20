@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { openPanels } from '@/lib/showStructure';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
 import {
   ALL_NEPHRON,
@@ -466,6 +467,7 @@ export default function NephronInfoPanel() {
     (s) => s.systems.find((sys) => sys.id === 'urinary')?.enabled ?? false,
   );
   const insetVisible = useAnatomyStore((s) => s.nephronInsetVisible);
+  const hasNeighbour = useAnatomyStore((s) => openPanels(s).some((id) => id !== 'nephron' && id !== 'neuron'));
 
   const [tab, setTab] = useState<'details' | 'browse'>('browse');
 
@@ -502,7 +504,7 @@ export default function NephronInfoPanel() {
       : 'Nephron';
 
   return (
-    <div className="absolute right-80 top-0 w-80 h-full bg-[#111827]/98 backdrop-blur-md border-l border-[#1e293b] z-40 flex flex-col overflow-hidden animate-slide-in-right">
+    <div className={`absolute ${hasNeighbour ? 'right-80' : 'right-0'} top-0 w-80 h-full bg-[#111827]/98 backdrop-blur-md border-l border-[#1e293b] z-40 flex flex-col overflow-hidden animate-slide-in-right`}>
       <div className="px-4 py-3 border-b border-[#1e293b] flex-shrink-0">
         <div className="flex items-start justify-between gap-2">
           <div className="flex-1 min-w-0">

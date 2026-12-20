@@ -26,12 +26,13 @@ export default function ExplodeView({ guide }: { guide: CameraGuide }) {
 
   useFrame(({ scene, camera, controls }, seconds) => {
     const state = useAnatomyStore.getState();
-    const { explodeMode, explodeAlone, explodeIntensity, showCrossSections } = state;
+    const { explodeMode, explodeAlone, explodeIntensity, showCrossSections, found } = state;
     const settings = explodeMode
       ? { scope: currentSpreadScope(state), alone: explodeAlone, amount: explodeIntensity }
       : null;
-    // The cross-section needs the body whole, so don't take time closing up.
-    spread.update(scene, settings, showCrossSections ? Infinity : seconds);
+    // The cross-section and the search need every part in its place, so don't
+    // take time closing up.
+    spread.update(scene, settings, showCrossSections || found ? Infinity : seconds);
 
     // The camera moves further back than usual, so start the haze further away.
     if (scene.fog) Object.assign(scene.fog, explodeMode ? FOG_SPREAD : FOG_NORMAL);

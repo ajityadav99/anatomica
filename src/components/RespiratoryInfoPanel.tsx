@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
+import { titleOf } from '@/lib/structures';
+import NoDescription from './NoDescription';
 import {
   ALL_RESPIRATORY,
   getRespiratoryById,
-  prettifyRespiratorySlug,
   getRespiratorySide,
   type RespiratoryData,
   type RespiratoryRegion,
@@ -180,9 +181,6 @@ function DetailsTab({
             <span className="px-2 py-0.5 bg-[#1e293b] text-gray-400 text-[10px] rounded-full border border-[#2a3a50] capitalize">
               {sideLabel}
             </span>
-            <span className="px-2 py-0.5 bg-amber-500/10 text-amber-300 text-[10px] rounded-full border border-amber-500/20">
-              Uncurated branch
-            </span>
           </div>
         )}
 
@@ -199,23 +197,7 @@ function DetailsTab({
             </p>
           </div>
         ) : (
-          <div className="bg-[#0d1525] border border-[#2a3a50] rounded-lg p-3">
-            <div className="flex items-center gap-2 mb-2">
-              <Info size={12} className="text-amber-400" />
-              <span className="text-amber-300 text-[10px] font-semibold tracking-wider uppercase">
-                Untitled branch
-              </span>
-            </div>
-            <p className="text-xs text-gray-400 leading-relaxed">
-              This structure — <span className="text-gray-200">{fallbackName}</span> —
-              is part of the respiratory tree but doesn&apos;t have a
-              curated description yet. Curated entries live in{' '}
-              <code className="text-[10px] text-gray-300 bg-[#1e293b] px-1 rounded">
-                src/data/respiratoryMetadata.ts
-              </code>
-              .
-            </p>
-          </div>
+          <NoDescription name={fallbackName} system="respiratory" />
         )}
       </div>
 
@@ -703,7 +685,7 @@ export default function RespiratoryInfoPanel() {
   };
 
   const fallbackName = selectedId
-    ? prettifyRespiratorySlug(selectedId)
+    ? titleOf('respiratory', selectedId)
     : '';
 
   return (

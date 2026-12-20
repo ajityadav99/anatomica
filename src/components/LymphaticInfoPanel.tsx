@@ -2,12 +2,12 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
+import { titleOf } from '@/lib/structures';
 import {
   ALL_LYMPHATIC,
   LYMPHATIC_COLORS,
   getLymphaticById,
   getLymphaticByIdStrict,
-  prettifyLymphaticName,
   tierLabel,
   type LymphaticData,
   type LymphaticRegion,
@@ -176,7 +176,7 @@ function DetailsTab({
               <>
                 <Info size={12} className="text-emerald-400" />
                 <span className="text-emerald-300 text-[10px] font-semibold tracking-wider uppercase">
-                  Region-level description
+                  About its group
                 </span>
               </>
             )}
@@ -186,13 +186,8 @@ function DetailsTab({
           </p>
           {!isCurated && (
             <p className="mt-2 text-[10px] text-gray-500 italic">
-              This specific node isn&apos;t in the curated catalogue yet — the
-              text above describes its kind-level chain. To add a curated
-              entry, edit{' '}
-              <code className="text-[10px] text-gray-300 bg-[#1e293b] px-1 rounded">
-                src/data/lymphaticMetadata.ts
-              </code>
-              .
+              This structure has no description of its own yet. The text above
+              is about the group it belongs to.
             </p>
           )}
         </div>
@@ -624,8 +619,8 @@ export default function LymphaticInfoPanel() {
 
   // Resolved entry — getLymphaticById always returns *something* for any
   // non-empty slug (synthesized fallback when uncurated). We use the
-  // strict variant to know whether to show the "Region-level description"
-  // badge in the Details tab.
+  // strict variant to know whether the Details tab shows its own description
+  // or the one of its group.
   const resolved = useMemo(() => {
     if (!selectedId) return null;
     const exact = getLymphaticByIdStrict(selectedId);
@@ -645,8 +640,9 @@ export default function LymphaticInfoPanel() {
     setSelectedId(null);
   };
 
-  const fallbackName = selectedId ? prettifyLymphaticName(selectedId) : '';
-  const headerName = resolved ? resolved.entry.name : selectedId ? fallbackName : 'Lymphatic';
+  const headerName = resolved?.isCurated
+    ? resolved.entry.name
+    : selectedId ? titleOf('lymphatic', selectedId) : 'Lymphatic';
 
   return (
     <div className="absolute right-0 top-0 w-80 h-full bg-[#111827]/98 backdrop-blur-md border-l border-[#1e293b] z-40 flex flex-col overflow-hidden animate-slide-in-right">

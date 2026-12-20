@@ -32,7 +32,8 @@ Each system can be shown alone or combined with others. The screenshots with ski
 
 - **13 body systems:** skeletal, muscular, cardiovascular, respiratory, digestive, nervous, endocrine, lymphatic, urinary, reproductive (male and female), integumentary, articular and fascia.
 - **Click any structure** to get its name, Latin term, region and a short description, plus exam-oriented notes.
-- **Hover tooltips, search, hide, isolate:** browse each system as a grouped list and show only the parts you want.
+- **Search every structure:** about 2,900 names in all 13 systems, from whole organs to single vessels. Everyday words work too, such as "kneecap" or "voice box". Pick a result, and the app switches on the system it belongs to, flies to it and lets it glow through whatever is in front.
+- **Hover tooltips, hide, isolate:** browse each system as a grouped list and show only the parts you want.
 - **Cross-section view (`C`):** cut the body along a transverse, sagittal or coronal plane, and move the cut with a slider or by dragging its arrow handle. Every system that is switched on is cut cleanly and looks solid: muscle shows its bundles, bone a dense shell around a spongy core, and a hollow organ its wall. Cut faces can be pointed at and clicked like any other part, and the cut can be flipped to see the other side.
 - **Explode view (`V`):** slide the parts away from each other, from 0 % (in place) to 100 % (fully spread). Works for the whole body, for one system, or for one group of bones such as the skull, alone or with the rest of the body around it.
 - **Physiology animations:** heartbeat with oxygenated and deoxygenated blood flow, breathing, peristalsis that moves a food bolus through the gut, and sweat-gland activity.
@@ -60,6 +61,7 @@ Each system can be shown alone or combined with others. The screenshots with ski
 3. **Metadata layer (`src/data/`).** Around 27k lines of curated descriptions map each mesh name to an info-panel entry. A fallback classifier keeps the UI working for parts that are not yet curated.
 4. **Rendering (`src/components/`).** Each system is a React Three Fiber component that loads its models lazily, so the page only downloads the systems you turn on.
 5. **Solid cross-sections (`src/lib/meshSection.ts`, `src/lib/bodyCut.ts`).** The models are surfaces with nothing inside, so clipping alone would leave empty shells. For every part the plane meets, the app works out the outline of the cut, links it into closed loops, sorts outer edges from holes, and fills the area with triangles. A shader then gives each tissue its own texture. Triangles are sorted into thin slabs along the cut, so moving the plane only visits the ones it passes through.
+6. **Search (`src/lib/structures.ts`, `src/lib/search.ts`).** The names of all parts are read from the models once, into `src/data/modelParts.json`, so a structure can be found before its model has been downloaded. Run `npm run list-parts` after changing a model.
 
 ## Run locally
 
@@ -67,6 +69,7 @@ Each system can be shown alone or combined with others. The screenshots with ski
 npm install
 npm run dev        # http://localhost:3000
 npm run build      # production build
+npm test           # checks for the search (needs Node 22.18+)
 ```
 
 Node 20+ is recommended.
@@ -79,8 +82,9 @@ src/
   components/     3D systems, info panels, toolbar, learn mode
   data/           anatomical metadata per system
   store/          Zustand global state
-  lib/            cross-section and explode geometry, cardiac and respiratory cycle timing
+  lib/            search, cross-section and explode geometry, cardiac and respiratory cycle timing
 public/models/    preprocessed, Draco-compressed .glb models (+ ATTRIBUTION.md per system)
+tests/            automated checks
 tools/            asset preprocessing and verification scripts
 scripts/          helper scripts
 ```

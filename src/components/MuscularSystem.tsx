@@ -7,6 +7,9 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
 import { bodyMotion } from '@/lib/bodyMotion';
+import { groupKind, isFootMuscle, isHandMuscle } from '@/lib/muscleNames';
+import { partId, partName, partSide } from '@/lib/partNames';
+import { useParts } from '@/lib/useParts';
 import {
   ALL_MUSCLES,
   MuscleData,
@@ -154,6 +157,7 @@ const MATERIALS = {
 };
 
 function resolveMaterial(
+  _kind: 'muscle',
   isSelected: boolean,
   isHovered: boolean,
   xrayMode: boolean,
@@ -357,41 +361,10 @@ function createMuscleGeometry(muscle: MuscleData): THREE.BufferGeometry {
 // This recognises both styles and returns the group "type" (lowercased,
 // singular) for a given mesh by walking up to the nearest labelled ancestor.
 
-const GROUP_TYPE_RE =
-  /^(muscles?|bones?|cartilages?|ligaments?|arteries|veins|nerves|bursae|fascia|overlays|synovia)$/i;
-const DASH_GROUP_RE =
-  /-\s*(muscles?|bones?|cartilages?|ligaments?|arteries|veins|nerves|bursae|fascia|overlays|synovia)\s*$/i;
-
-/**
- * Return the pre-sanitization name of a GLB node.
- *
- * three.js GLTFLoader (v0.183) runs every node name through
- * `PropertyBinding.sanitizeNodeName`, which does
- *   name.replace(/\s/g, '_').replace(/[[\].:/]/g, '')
- *
- * That turns AnatomyTOOL's group names like `"Arm - muscles"` into
- * `"Arm_-_muscles"` and mesh names like `"Gluteus maximus muscle.r"` into
- * `"Gluteus_maximus_muscler"` — the `.r`/`.l` side suffix is *silently lost*
- * because the period is a reserved char.
- *
- * GLTFLoader preserves the original name on `node.userData.name`
- * (see three's `GLTFParser.loadNode`), so pull from there when available
- * and fall back to the sanitized `node.name` otherwise.
- */
-function getNodeName(node: THREE.Object3D): string {
-  const original = node.userData?.name;
-  if (typeof original === 'string' && original.length > 0) return original;
-  return node.name ?? '';
-}
-
 function getGroupType(mesh: THREE.Object3D): string | null {
-  let node: THREE.Object3D | null = mesh.parent;
-  while (node) {
-    const n = getNodeName(node);
-    const dash = n.match(DASH_GROUP_RE);
-    if (dash) return dash[1].toLowerCase().replace(/s$/, '');
-    if (GROUP_TYPE_RE.test(n)) return n.toLowerCase().replace(/s$/, '');
-    node = node.parent;
+  for (let node = mesh.parent; node; node = node.parent) {
+    const kind = groupKind(partName(node));
+    if (kind) return kind;
   }
   return null;
 }
@@ -406,105 +379,6 @@ const NON_MUSCLE_HIDDEN = new Set([
   'artery', 'vein', 'nerve',
   'bursae', 'synovia', 'overlay',
 ]);
-
-// TA2-style ".r" / ".l" suffix detection.
-function sideFromName(n: string): 'left' | 'right' | 'center' {
-  if (/\.r\s*$/.test(n)) return 'right';
-  if (/\.l\s*$/.test(n)) return 'left';
-  return 'center';
-}
-
-function slugifyName(raw: string): string {
-  const side = sideFromName(raw);
-  const base = raw.replace(/\.(r|l)\s*$/, '').trim();
-  const slug = base
-    .toLowerCase()
-    .replace(/\u200b/g, '')
-    .replace(/[()']/g, '')
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '');
-  return side === 'left' ? `${slug}_l` : side === 'right' ? `${slug}_r` : slug;
-}
-
-/**
- * Identify *intrinsic* foot muscles — the small bellies that sit inside the
- * foot itself (flexor digitorum brevis, abductor hallucis, abductor digiti
- * minimi, lumbricals, interossei, quadratus plantae, …). We deliberately
- * EXCLUDE leg muscles whose name happens to mention foot anatomy but whose
- * belly lives in the calf/shin:
- *   - "…longus" muscles (belly in leg, tendon crosses into foot)
- *   - "plantaris" (calf muscle — substring collision with "plantar")
- *   - "calcaneal tendon" (Achilles — spans calf→heel)
- *
- * V3: this predicate is used to HIDE these AnatomyTOOL meshes in
- * lower-limb.glb so the Z-Anatomy foot.glb can render the same region with
- * properly fitted geometry. Anything matching here is removed from the AT
- * render path.
- */
-function isFootMuscle(name: string): boolean {
-  const n = name.toLowerCase();
-  // Long extrinsic *tendons* that AT bundles as their own mesh — the
-  // belly lives in the calf (kept under its own name) but the explicit
-  // `…longus tendons` mesh is just the distal strand that lands inside
-  // the foot region. After the +2.87 cm Z-Anatomy distal bone offset
-  // those strands hang ~3 cm below the toe bones and read as dangling
-  // ribbons. Hide them; foot.glb covers the foot anatomy. Match BEFORE
-  // the generic `/longus/` exclusion below.
-  if (/extensor digitorum longus tendons/.test(n)) return true;
-  if (/extensor hallucis longus tendons/.test(n)) return true;
-  if (/flexor digitorum longus tendons/.test(n)) return true;
-  if (/flexor hallucis longus tendons/.test(n)) return true;
-  if (/longus/.test(n)) return false;
-  if (/plantaris/.test(n)) return false;
-  if (/calcaneal tendon/.test(n)) return false;
-  return (
-    /of foot/.test(n) ||
-    /hallucis/.test(n) ||
-    /digitorum brevis/.test(n) ||
-    /\bplantar\b/.test(n) ||
-    /quadratus plantae/.test(n) ||
-    /synovial sheaths of toes/.test(n)
-  );
-}
-
-/**
- * Identify *intrinsic* hand muscles — thenar (abductor / flexor / opponens
- * pollicis brevis, adductor pollicis), hypothenar (abductor / flexor /
- * opponens digiti minimi), and palmar/dorsal interossei + lumbricals. Same
- * logic as isFootMuscle: HIDE any AT mesh that matches so Z-Anatomy
- * hand.glb can take over without z-fight.
- *
- * Excludes:
- *   - "…longus" / "…brevis" muscles whose belly is in the forearm and tendon
- *     crosses into the hand (flexor digitorum profundus/superficialis,
- *     extensor digitorum, etc.). Many of these don't carry "of hand" in
- *     their name so the negative list below catches the few that do.
- *   - The palmaris longus tendon (forearm muscle).
- */
-function isHandMuscle(name: string): boolean {
-  const n = name.toLowerCase();
-  // Forearm muscles that mention hand-region anatomy in their name — keep
-  // these in the AT render so the forearm bellies are still visible.
-  if (/palmaris longus/.test(n)) return false;
-  if (/flexor digitorum (profundus|superficialis)/.test(n)) return false;
-  if (/extensor digitorum/.test(n)) return false;
-  if (/extensor (indicis|digiti minimi)/.test(n)) return false;
-  if (/(flexor|extensor) (pollicis|carpi) (longus|brevis|radialis|ulnaris)/.test(n)) return false;
-  if (/abductor pollicis longus/.test(n)) return false;
-  return (
-    /of hand/.test(n) ||
-    /\binterossei\b|\binterosseous\b/.test(n) ||
-    /\blumbrical/.test(n) ||
-    /opponens (pollicis|digiti minimi)/.test(n) ||
-    /flexor pollicis brevis/.test(n) ||
-    /abductor pollicis brevis/.test(n) ||
-    /adductor pollicis/.test(n) ||
-    /flexor digiti minimi brevis/.test(n) ||
-    /abductor digiti minimi/.test(n) ||
-    /palmaris brevis/.test(n) ||
-    /palmar aponeurosis/.test(n)
-  );
-}
 
 // ─── REGIONAL MUSCLE RENDERER ───────────────────────────────────────
 
@@ -633,7 +507,7 @@ function RegionalMuscleRenderer({
   // Process the scene once per GLB load: clone it (the loader caches the
   // original and sharing across components would cause transform + material
   // cross-contamination), mark each mesh with its group type, hide non-muscle
-  // meshes, and build a name→mesh index for fast material swaps. When
+  // meshes, and list the muscles for fast material swaps. When
   // `mirrorX` is set we also produce a second, X-flipped clone that reuses
   // the same GPU geometry but gets opposite-side muscle ids — these meshes
   // live inside a wrapping group with scale=[-1,1,1] in the JSX below so
@@ -641,25 +515,24 @@ function RegionalMuscleRenderer({
   // automatically.
   //
   // V3 design note: AnatomyTOOL hand/foot muscles are HIDDEN here (see
-  // isHandMuscle / isFootMuscle below) because we render those distal
+  // isHandMuscle / isFootMuscle) because we render those distal
   // extremities from a separate Z-Anatomy-sourced GLB (hand.glb / foot.glb)
   // that fits the Z-Anatomy bone skeleton by construction. The previous
   // bbox-fitting V2 calibration is gone.
-  const { processedScene, mirroredScene, muscleMeshes } = useMemo(() => {
+  const { processedScene, mirroredScene, muscles } = useMemo(() => {
     if (!gltf) {
       return {
         processedScene: null as THREE.Object3D | null,
         mirroredScene: null as THREE.Object3D | null,
-        muscleMeshes: new Map<string, THREE.Mesh>(),
+        muscles: new Map<THREE.Mesh, 'muscle'>(),
       };
     }
     const cloned = gltf.scene.clone(true);
-    const muscleMeshes = new Map<string, THREE.Mesh>();
-    // Track original-scene muscle meshes whose id carries a `.r`/`.l` suffix
-    // — only these are eligible for the mirror pass. Midline muscles stay
-    // put in the primary scene; duplicating them would produce overlap /
-    // z-fighting at X=0.
-    const lateralIds: string[] = [];
+    const muscles = new Map<THREE.Mesh, 'muscle'>();
+    // Only muscles whose name carries a `.r`/`.l` suffix are eligible for the
+    // mirror pass. Midline muscles stay put in the primary scene; duplicating
+    // them would produce overlap / z-fighting at X=0.
+    let hasSides = false;
     let hiddenCount = 0;
     let distalHiddenCount = 0;
 
@@ -675,12 +548,7 @@ function RegionalMuscleRenderer({
       }
 
       if (groupType === 'muscle') {
-        // Read the ORIGINAL (un-sanitized) name from userData.name — three's
-        // GLTFLoader strips `.` and substitutes `_` for whitespace, which
-        // destroys the `.r`/`.l` side suffix we rely on for slugs +
-        // mirroring. Falling back to `child.name` keeps this working for
-        // GLBs produced without gltf-transform metadata.
-        const raw = getNodeName(child);
+        const raw = partName(child);
 
         // V3: hide AnatomyTOOL distal-extremity muscles in the upper-limb /
         // lower-limb GLBs. The Z-Anatomy hand.glb / foot.glb GLBs cover
@@ -703,8 +571,7 @@ function RegionalMuscleRenderer({
           }
         }
 
-        const id = slugifyName(raw);
-        child.userData.muscleId = id;
+        child.userData.muscleId = partId(raw);
         child.material = MATERIALS.muscle;
         child.castShadow = true;
         child.receiveShadow = true;
@@ -716,8 +583,8 @@ function RegionalMuscleRenderer({
         // author root nodes with visible=false. Force every muscle mesh
         // visible so classification is the sole source of truth.
         child.visible = true;
-        muscleMeshes.set(id, child);
-        if (sideFromName(raw) !== 'center') lateralIds.push(id);
+        muscles.set(child, 'muscle');
+        if (partSide(raw)) hasSides = true;
         return;
       }
 
@@ -742,12 +609,11 @@ function RegionalMuscleRenderer({
 
     // Build the mirrored clone if requested. We clone AFTER the primary pass
     // has set userData/muscleId on every mesh, so the mirror starts from a
-    // fully-tagged tree and we only need to flip ids + rehome them into a new
-    // map. Geometry is shared by reference (THREE.Object3D.clone(true) does
+    // fully-tagged tree and we only need to flip ids. Geometry is shared by reference (THREE.Object3D.clone(true) does
     // NOT deep-clone buffers) — so the mirror adds ~zero memory.
     let mirroredScene: THREE.Object3D | null = null;
     let mirrorCount = 0;
-    if (mirrorX && lateralIds.length > 0) {
+    if (mirrorX && hasSides) {
       mirroredScene = cloned.clone(true);
       mirroredScene.traverse((child) => {
         if (!(child instanceof THREE.Mesh)) {
@@ -761,13 +627,12 @@ function RegionalMuscleRenderer({
           child.visible = false;
           return;
         }
-        const mirroredId = flipSideSuffix(origId);
-        child.userData.muscleId = mirroredId;
+        child.userData.muscleId = flipSideSuffix(origId);
         child.material = MATERIALS.muscle;
         child.castShadow = true;
         child.receiveShadow = true;
         child.visible = true;
-        muscleMeshes.set(mirroredId, child);
+        muscles.set(child, 'muscle');
         mirrorCount++;
       });
     }
@@ -793,7 +658,7 @@ function RegionalMuscleRenderer({
       // eslint-disable-next-line no-console
       console.warn(
         `[MuscularSystem:${region}] classified ${url.split('/').pop()} — ` +
-          `${muscleMeshes.size - mirrorCount} primary + ${mirrorCount} mirrored = ${muscleMeshes.size} muscles, ` +
+          `${muscles.size - mirrorCount} primary + ${mirrorCount} mirrored = ${muscles.size} meshes, ` +
           `${hiddenCount} hidden, ${distalHiddenCount} distal-hidden · bbox(${meshCount} visible meshes) ` +
           `x[${min.x.toFixed(2)}..${max.x.toFixed(2)}] ` +
           `y[${min.y.toFixed(2)}..${max.y.toFixed(2)}] ` +
@@ -801,56 +666,12 @@ function RegionalMuscleRenderer({
       );
     }
 
-    return { processedScene: cloned, mirroredScene, muscleMeshes };
+    return { processedScene: cloned, mirroredScene, muscles };
   }, [gltf, mirrorX, region, url]);
 
-  // Swap materials imperatively when selected/hover/xray state changes. This
-  // avoids re-traversing the scene every frame; the cost is O(n) over muscle
-  // count which is fine for ~160 meshes. The same pass also drives isolate
-  // visibility: when `isolatedMuscleCatalogId` is set, only meshes whose
-  // slug belongs to that catalog entry's `meshIds` set stay visible.
-  useEffect(() => {
-    const isolatedSet = isolatedMuscleCatalogId
-      ? getMeshIdsForCatalogId(isolatedMuscleCatalogId)
-      : null;
-    muscleMeshes.forEach((mesh, id) => {
-      const isSelected = id === selectedMuscleId;
-      const isHovered = id === hoveredMuscleId;
-      mesh.material = resolveMaterial(isSelected, isHovered, xrayMode);
-      // Classification already hid non-muscle meshes; we only toggle muscle
-      // meshes here. Explicit `true` restores visibility when isolate is
-      // cleared (since a previous isolate may have hidden it).
-      mesh.visible = isolatedSet ? isolatedSet.has(id) : true;
-    });
-  }, [
-    muscleMeshes,
-    selectedMuscleId,
-    hoveredMuscleId,
-    xrayMode,
-    isolatedMuscleCatalogId,
-  ]);
-
-  // Selected-muscle pulse. Targets only the selected mesh's scale rather than
-  // a wrapping group so the pulse doesn't affect positions of neighbouring
-  // meshes in the same scene.
-  const selectedMeshRef = useRef<THREE.Mesh | null>(null);
-  useEffect(() => {
-    selectedMeshRef.current =
-      selectedMuscleId ? (muscleMeshes.get(selectedMuscleId) ?? null) : null;
-  }, [muscleMeshes, selectedMuscleId]);
-  useFrame(() => {
-    // Reset any previously pulsed mesh back to unit scale when selection
-    // changes. The map is cheap to scan.
-    muscleMeshes.forEach((mesh) => {
-      if (mesh !== selectedMeshRef.current && mesh.scale.x !== 1) {
-        mesh.scale.setScalar(1);
-      }
-    });
-    if (selectedMeshRef.current) {
-      const t = Date.now() * 0.003;
-      selectedMeshRef.current.scale.setScalar(1 + Math.sin(t) * 0.015 * bodyMotion());
-    }
-  });
+  useParts('muscular', muscles, {
+    selectedId: selectedMuscleId, hoveredId: hoveredMuscleId, isolatedId: isolatedMuscleCatalogId, xrayMode,
+  }, resolveMaterial);
 
   const handleClick = useCallback(
     (e: ThreeEvent<MouseEvent>) => {
@@ -1080,8 +901,9 @@ export default function MuscularSystem() {
   const muscularEnabled = useAnatomyStore(
     (s) => s.systems.find((sys) => sys.id === 'muscular')?.enabled ?? false,
   );
-  const selectedMuscleId = useAnatomyStore((s) => s.selectedMuscleId);
+  const clickedMuscleId = useAnatomyStore((s) => s.selectedMuscleId);
   const setSelectedMuscleId = useAnatomyStore((s) => s.setSelectedMuscleId);
+  const selectedMuscleCatalogId = useAnatomyStore((s) => s.selectedMuscleCatalogId);
   const hoveredMuscleId = useAnatomyStore((s) => s.hoveredMuscleId);
   const setHoveredMuscleId = useAnatomyStore((s) => s.setHoveredMuscleId);
   const xrayMode = useAnatomyStore((s) => s.xrayMode);
@@ -1092,6 +914,11 @@ export default function MuscularSystem() {
   const isolatedMuscleCatalogId = useAnatomyStore(
     (s) => s.isolatedMuscleCatalogId,
   );
+
+  // Light up the shape that was clicked. If the panel is about another muscle,
+  // that one was picked by name, so light up all of it instead.
+  const clickedEntry = clickedMuscleId ? getNeetMuscleByMeshId(clickedMuscleId) : undefined;
+  const selectedMuscleId = (clickedEntry?.id ?? null) === selectedMuscleCatalogId ? clickedMuscleId : selectedMuscleCatalogId;
 
   // Procedural muscles fill the regions AnatomyTOOL doesn't ship (trunk,
   // head_neck). Rich curated entries from Phase 1 still render as capsules.
@@ -1171,7 +998,7 @@ export default function MuscularSystem() {
             <ProceduralMuscleMesh
               key={muscle.id}
               muscle={muscle}
-              material={resolveMaterial(isSelected, isHovered, xrayMode)}
+              material={resolveMaterial('muscle', isSelected, isHovered, xrayMode)}
               isSelected={isSelected}
               onSelect={handleSelect}
               onHoverStart={handleHoverStart}

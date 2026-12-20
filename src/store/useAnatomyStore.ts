@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { spreadScopes } from '@/lib/bodySpread';
 import type { CutPlane } from '@/lib/cutPlanes';
+import { showing } from '@/lib/showStructure';
+import type { Structure } from '@/lib/structures';
 
 export type Gender = 'male' | 'female';
 
@@ -153,7 +155,7 @@ const defaultSystems: OrganSystem[] = [
   ]},
 ];
 
-interface AnatomyState {
+export interface AnatomyState {
   // Gender
   gender: Gender;
   setGender: (gender: Gender) => void;
@@ -200,8 +202,13 @@ interface AnatomyState {
   setExplodeAlone: (v: boolean) => void;
 
   // Search
-  searchQuery: string;
-  setSearchQuery: (q: string) => void;
+  /** The last search result; read it with `currentlyFound`. */
+  found: Structure | null;
+  /** Its 3D model may have to load before it can be shown. Null once it is there. */
+  locating: 'loading' | 'slow' | null;
+  /** Switches on whatever it takes to see a structure, and picks it. */
+  showStructure: (structure: Structure) => void;
+  clearFound: () => void;
 
   // Keyboard shortcuts info
   showShortcutsHelp: boolean;
@@ -977,8 +984,8 @@ interface AnatomyState {
   hydrateLearnProgress: (lessons: string[], quizzes: string[]) => void;
 }
 
-/** The body in one piece: neither cut nor spread. */
-const WHOLE = { showCrossSections: false, explodeMode: false };
+/** The body in one piece, neither cut nor spread, with no search result marked. */
+const WHOLE = { showCrossSections: false, explodeMode: false, found: null };
 
 /**
  * What the explode view spreads. Falls back to the whole body when the chosen
@@ -1037,8 +1044,16 @@ export const useAnatomyStore = create<AnatomyState>((set) => ({
   explodeAlone: true,
   setExplodeAlone: (v) => set({ explodeAlone: v }),
 
-  searchQuery: '',
-  setSearchQuery: (q) => set({ searchQuery: q }),
+  locating: null,
+  showStructure: (structure) => set((state) => ({
+    ...WHOLE,
+    activeCameraPreset: null,
+    showLearnPanel: false,
+    ...showing(state, structure),
+    found: { ...structure }, // a new copy each time, so picking it again shows it again
+    locating: structure.parts.length > 0 ? 'loading' : null,
+  })),
+  clearFound: () => set({ found: null }),
 
   showShortcutsHelp: false,
   setShowShortcutsHelp: (v) => set({ showShortcutsHelp: v }),

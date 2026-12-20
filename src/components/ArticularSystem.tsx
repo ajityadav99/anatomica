@@ -1,12 +1,13 @@
 'use client';
 
-import { useMemo, useRef, useCallback, useEffect, useState } from 'react';
+import { useMemo, useCallback, useEffect, useState } from 'react';
 import * as THREE from 'three';
-import { useFrame, ThreeEvent } from '@react-three/fiber';
+import { ThreeEvent } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
-import { bodyMotion } from '@/lib/bodyMotion';
+import { partId, partName } from '@/lib/partNames';
+import { useParts } from '@/lib/useParts';
 import {
   ARTICULAR_COLORS,
   classifyArticularRegion,
@@ -204,33 +205,6 @@ function createGltfLoader(): GLTFLoader {
   return loader;
 }
 
-// ─── SLUG HELPERS ─────────────────────────────────────────────────────
-//
-// The Open3Dmodel names use `Name.r` / `Name.l` / `Name` (no suffix for
-// midline). slugifyName mirrors what the metadata file's lookup expects.
-
-function getNodeName(node: THREE.Object3D): string {
-  const u = node.userData?.name;
-  return typeof u === 'string' && u.length > 0 ? u : node.name ?? '';
-}
-
-function sideFromName(n: string): 'left' | 'right' | 'center' {
-  if (/\.r\s*$/i.test(n)) return 'right';
-  if (/\.l\s*$/i.test(n)) return 'left';
-  return 'center';
-}
-
-function slugifyName(raw: string): string {
-  const side = sideFromName(raw);
-  const base = raw.replace(/\.(r|l)\s*$/i, '').trim();
-  const slug = base
-    .toLowerCase()
-    .replace(/[()']/g, '')
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '');
-  return side === 'left' ? `${slug}_l` : side === 'right' ? `${slug}_r` : slug;
-}
-
 // ─── REGIONAL RENDERER ───────────────────────────────────────────────
 
 interface RegionalProps {
@@ -287,24 +261,20 @@ function RegionalArticularRenderer({
     return () => { cancelled = true; };
   }, [url, sourceLabel]);
 
-  const { processedScene, meshMap, kindMap, regionMap } = useMemo(() => {
+  const { processedScene, kindMap } = useMemo(() => {
     if (!gltf) {
       return {
         processedScene: null as THREE.Object3D | null,
-        meshMap: new Map<string, THREE.Mesh>(),
         kindMap: new Map<THREE.Mesh, ArticularKind>(),
-        regionMap: new Map<THREE.Mesh, ArticularRegion | null>(),
       };
     }
     const cloned = gltf.scene.clone(true);
-    const meshMap = new Map<string, THREE.Mesh>();
     const kindMap = new Map<THREE.Mesh, ArticularKind>();
-    const regionMap = new Map<THREE.Mesh, ArticularRegion | null>();
 
     cloned.traverse((child) => {
       if (!(child instanceof THREE.Mesh)) return;
-      const raw = getNodeName(child);
-      const id = slugifyName(raw);
+      const raw = partName(child);
+      const id = partId(raw);
       const kind = classifyArticularKind(raw);
       const region = classifyArticularRegion(raw);
       child.userData.articularId = id;
@@ -314,9 +284,7 @@ function RegionalArticularRenderer({
       child.castShadow = true;
       child.receiveShadow = true;
       child.visible = true;
-      if (!meshMap.has(id)) meshMap.set(id, child);
       kindMap.set(child, kind);
-      regionMap.set(child, region);
     });
 
     cloned.traverse((node) => {
@@ -326,52 +294,17 @@ function RegionalArticularRenderer({
     if (typeof window !== 'undefined') {
       // eslint-disable-next-line no-console
       console.warn(
-        `[ArticularSystem:${sourceLabel}] loaded ${url.split('/').pop()} — ${meshMap.size} leaves`,
+        `[ArticularSystem:${sourceLabel}] loaded ${url.split('/').pop()} — ${kindMap.size} meshes`,
       );
     }
-    return { processedScene: cloned, meshMap, kindMap, regionMap };
+    return { processedScene: cloned, kindMap };
   }, [gltf, url, sourceLabel]);
 
-  // Visibility: isolate > hidden > region/kind filter.
-  useEffect(() => {
-    meshMap.forEach((mesh, id) => {
-      if (isolatedId !== null) {
-        mesh.visible = id === isolatedId;
-        return;
-      }
-      if (hiddenIds.includes(id)) {
-        mesh.visible = false;
-        return;
-      }
-      const region = regionMap.get(mesh);
-      const kind = kindMap.get(mesh);
-      const regionOk = !region || visibleRegions.includes(region);
-      const kindOk = !kind || visibleKinds.includes(kind);
-      mesh.visible = regionOk && kindOk;
-    });
-  }, [meshMap, hiddenIds, isolatedId, visibleRegions, visibleKinds, regionMap, kindMap]);
-
-  // Material swaps.
-  useEffect(() => {
-    meshMap.forEach((mesh, id) => {
-      const kind = kindMap.get(mesh);
-      if (!kind) return;
-      mesh.material = resolveMaterial(kind, id === selectedId, id === hoveredId, xrayMode);
-    });
-  }, [meshMap, kindMap, selectedId, hoveredId, xrayMode]);
-
-  // Selection pulse.
-  const selectedMeshRef = useRef<THREE.Mesh | null>(null);
-  useEffect(() => {
-    selectedMeshRef.current = selectedId ? (meshMap.get(selectedId) ?? null) : null;
-  }, [meshMap, selectedId]);
-
-  useFrame(() => {
-    if (selectedMeshRef.current) {
-      const s = 1 + Math.sin(Date.now() * 0.003) * 0.012 * bodyMotion();
-      selectedMeshRef.current.scale.setScalar(s);
-    }
-  });
+  const isOn = useCallback(({ userData }: THREE.Mesh) => {
+    const region = userData.articularRegion as ArticularRegion | null;
+    return (!region || visibleRegions.includes(region)) && visibleKinds.includes(userData.articularKind);
+  }, [visibleRegions, visibleKinds]);
+  useParts('articular', kindMap, { selectedId, hoveredId, isolatedId, hiddenIds, xrayMode }, resolveMaterial, isOn);
 
   const handleClick = useCallback(
     (e: ThreeEvent<MouseEvent>) => {

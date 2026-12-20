@@ -7,6 +7,8 @@ import { Html } from '@react-three/drei';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
+import { partsOf } from '@/lib/structures';
+import { useParts } from '@/lib/useParts';
 import {
   NEURON_COLORS,
   getNeuronById,
@@ -445,19 +447,13 @@ export default function NeuronSynapseInset() {
     return cloned;
   }, [overlay]);
 
-  // ── Visibility & material updates ────────────────────────────────
-  useEffect(() => {
-    meshMap.forEach((mesh, id) => {
-      if (isolatedId !== null) mesh.visible = id === isolatedId;
-      else mesh.visible = !hiddenIds.includes(id);
-    });
-  }, [meshMap, hiddenIds, isolatedId]);
-
-  useEffect(() => {
-    for (const { mesh, kind, id } of allParts) {
-      mesh.material = resolveMaterial(kind, id === selectedId, id === hoveredId, xrayMode);
-    }
-  }, [allParts, selectedId, hoveredId, xrayMode]);
+  // ── Visibility, materials and selection pulse ────────────────────
+  const kinds = useMemo(() => new Map(allParts.map(({ mesh, kind }) => [mesh, kind])), [allParts]);
+  useParts('neuron', kinds, { selectedId, hoveredId, isolatedId, hiddenIds, xrayMode }, resolveMaterial);
+  // The animation below leaves these alone, so their highlight stays visible.
+  // "Dendrite" lights up all five, so go by what the picked id stands for.
+  const selected = partsOf('neuron', selectedId);
+  const isHighlighted = (id: string) => selected.has(id) || id === hoveredId;
 
   // ── Magnification + AP animation ─────────────────────────────────
   const insetGroupRef = useRef<THREE.Group | null>(null);
@@ -489,11 +485,6 @@ export default function NeuronSynapseInset() {
   useEffect(() => {
     magTargetRef.current = enabled && insetVisible ? 1 : 0;
   }, [enabled, insetVisible]);
-
-  const selectedMeshRef = useRef<THREE.Mesh | null>(null);
-  useEffect(() => {
-    selectedMeshRef.current = selectedId ? (meshMap.get(selectedId) ?? null) : null;
-  }, [meshMap, selectedId]);
 
   useFrame((_, delta) => {
     const group = insetGroupRef.current;
@@ -532,7 +523,7 @@ export default function NeuronSynapseInset() {
       // emissive, so we must set the emissive COLOR (not just intensity)
       // for the glow to render — intensity alone multiplies black = 0.
       const hillock = meshMap.get('axon_hillock');
-      if (hillock && hillock.userData.neuronId !== selectedId && hillock.userData.neuronId !== hoveredId) {
+      if (hillock && !isHighlighted('axon_hillock')) {
         const mat = hillock.material as THREE.MeshPhysicalMaterial;
         mat.emissive.set('#9ff7ff');
         mat.emissiveIntensity = phase < 0.1 ? 1.2 * (1 - phase / 0.1) : 0;
@@ -567,7 +558,7 @@ export default function NeuronSynapseInset() {
 
       // Axon terminal flash at end of axon travel.
       const term = meshMap.get('axon_terminal');
-      if (term && term.userData.neuronId !== selectedId && term.userData.neuronId !== hoveredId) {
+      if (term && !isHighlighted('axon_terminal')) {
         const mat = term.material as THREE.MeshPhysicalMaterial;
         mat.emissive.set('#ffb070');
         mat.emissiveIntensity = phase > 0.85 && phase < 1.0 ? 1.0 * Math.sin((phase - 0.85) * Math.PI / 0.15) : 0;
@@ -576,7 +567,7 @@ export default function NeuronSynapseInset() {
       // Synapse: vesicles fuse → cleft brightens → receptors light up.
       const cleftPhase = phase > 1.0 ? (phase - 1.0) / 0.2 : -1;
       for (const p of synapseParts) {
-        if (p.id === selectedId || p.id === hoveredId) continue;
+        if (isHighlighted(p.id)) continue;
         const mat = p.mesh.material as THREE.MeshPhysicalMaterial;
         if (cleftPhase >= 0 && cleftPhase <= 1) {
           if (p.kind === 'synaptic_vesicle') {
@@ -600,23 +591,17 @@ export default function NeuronSynapseInset() {
       const hillock = meshMap.get('axon_hillock');
       const term = meshMap.get('axon_terminal');
       for (const m of [hillock, term]) {
-        if (m && m.userData.neuronId !== selectedId && m.userData.neuronId !== hoveredId) {
+        if (m && !isHighlighted(m.userData.neuronId)) {
           (m.material as THREE.MeshPhysicalMaterial).emissiveIntensity = 0;
         }
       }
       for (const p of synapseParts) {
-        if (p.id === selectedId || p.id === hoveredId) continue;
+        if (isHighlighted(p.id)) continue;
         const mat = p.mesh.material as THREE.MeshPhysicalMaterial;
         if (p.kind === 'synaptic_cleft') mat.opacity = 0.35;
         if (p.kind === 'synaptic_vesicle' || p.kind === 'postsynaptic_receptor') mat.emissiveIntensity = 0;
       }
       apResetDoneRef.current = true;
-    }
-
-    // Selection pulse — gentle heartbeat on the selected mesh.
-    if (selectedMeshRef.current) {
-      const t = Date.now();
-      selectedMeshRef.current.scale.setScalar(1 + Math.sin(t * 0.003) * 0.025);
     }
   });
 

@@ -2688,20 +2688,6 @@ export function getMuscleById(id: string): MuscleData | undefined {
   return ALL_MUSCLES.find((m) => m.id === id);
 }
 
-/** Search muscles by name, latin, attachments, or clinical notes */
-export function searchMuscles(query: string): MuscleData[] {
-  const q = query.toLowerCase();
-  return ALL_MUSCLES.filter(
-    (m) =>
-      m.name.toLowerCase().includes(q) ||
-      m.latin.toLowerCase().includes(q) ||
-      m.origin.some((o) => o.toLowerCase().includes(q)) ||
-      m.insertion.some((i) => i.toLowerCase().includes(q)) ||
-      m.actions.some((a) => a.toLowerCase().includes(q)) ||
-      m.clinicalNotes.toLowerCase().includes(q)
-  );
-}
-
 /** Total muscle count */
 export function getTotalMuscleCount(): number {
   return ALL_MUSCLES.length;

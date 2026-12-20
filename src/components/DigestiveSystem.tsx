@@ -7,6 +7,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
 import { bodyMotion } from '@/lib/bodyMotion';
+import { partId, partName } from '@/lib/partNames';
+import { useParts } from '@/lib/useParts';
 import { DIGESTIVE_COLORS, getDigestiveById } from '@/data/digestiveMetadata';
 import { AT_SCALE, AT_ROTATION, AT_POSITION } from './anatomicaTransforms';
 import { getDracoLoader } from './dracoLoader';
@@ -391,12 +393,6 @@ function createGltfLoader(): GLTFLoader {
 
 const DASH_RE = /^(.+?)\s*-\s*(alimentary|hepatobiliary|pancreas)\s*$/i;
 
-function getNodeName(node: THREE.Object3D): string {
-  const original = node.userData?.name;
-  if (typeof original === 'string' && original.length > 0) return original;
-  return node.name ?? '';
-}
-
 // Refine kind by leaf-mesh keywords. Catches cases where the dash-
 // suffix subgroup is too coarse — e.g. a duct mesh sitting under the
 // "Liver" subgroup should render as `duct`, not `liver`.
@@ -423,7 +419,7 @@ function classifyDigestiveKind(mesh: THREE.Object3D): DigestiveKind | null {
   let region: 'alimentary' | 'hepatobiliary' | 'pancreas' | null = null;
   let subgroup = '';
   while (node) {
-    const m = getNodeName(node).match(DASH_RE);
+    const m = partName(node).match(DASH_RE);
     if (m) {
       subgroup = m[1].trim().toLowerCase();
       const r = m[2].toLowerCase();
@@ -461,28 +457,7 @@ function classifyDigestiveKind(mesh: THREE.Object3D): DigestiveKind | null {
   }
 
   // Final refinement by leaf-name keywords.
-  return refineKindFromLeafName(getNodeName(mesh), fallback);
-}
-
-// Slug conversion — mirrors MuscularSystem.tsx's slugifyName so the ids
-// in `digestiveMetadata.ts` line up with what the runtime produces from
-// raw mesh names.
-function sideFromName(n: string): 'left' | 'right' | 'center' {
-  if (/\.r\s*$/.test(n)) return 'right';
-  if (/\.l\s*$/.test(n)) return 'left';
-  return 'center';
-}
-
-function slugifyName(raw: string): string {
-  const side = sideFromName(raw);
-  const base = raw.replace(/\.(r|l)\s*$/, '').trim();
-  const slug = base
-    .toLowerCase()
-    .replace(/\u200b/g, '')
-    .replace(/[()']/g, '')
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '');
-  return side === 'left' ? `${slug}_l` : side === 'right' ? `${slug}_r` : slug;
+  return refineKindFromLeafName(partName(mesh), fallback);
 }
 
 // ─── REGIONAL DIGESTIVE RENDERER ────────────────────────────────────
@@ -584,16 +559,14 @@ function RegionalDigestiveRenderer({
   // Classify + tag every mesh. We clone first because GLTFLoader caches
   // the parsed scene and reusing it across mounts (e.g. toggling region
   // visibility) would cross-contaminate userData / materials.
-  const { processedScene, partMeshes, kindByMesh } = useMemo(() => {
+  const { processedScene, kindByMesh } = useMemo(() => {
     if (!gltf) {
       return {
         processedScene: null as THREE.Object3D | null,
-        partMeshes: new Map<string, THREE.Mesh>(),
         kindByMesh: new Map<THREE.Mesh, DigestiveKind>(),
       };
     }
     const cloned = gltf.scene.clone(true);
-    const partMeshes = new Map<string, THREE.Mesh>();
     const kindByMesh = new Map<THREE.Mesh, DigestiveKind>();
     let unclassified = 0;
 
@@ -605,9 +578,7 @@ function RegionalDigestiveRenderer({
         unclassified++;
         return;
       }
-      const raw = getNodeName(child);
-      const id = slugifyName(raw);
-      child.userData.digestiveId = id;
+      child.userData.digestiveId = partId(partName(child));
       child.userData.digestiveKind = kind;
       child.material = MATERIALS[kind].base;
       child.castShadow = true;
@@ -623,9 +594,6 @@ function RegionalDigestiveRenderer({
       // tube and created a visible gap between mouth and esophagus.
       // Removed: the natural mouth → pharynx → oesophagus → stomach
       // chain reads cleanly without any artificial offset.
-      // First-wins ID resolution — the dash-suffix renamer in the
-      // preprocessor partitions by region, so collisions are rare.
-      if (!partMeshes.has(id)) partMeshes.set(id, child);
       kindByMesh.set(child, kind);
     });
 
@@ -648,40 +616,17 @@ function RegionalDigestiveRenderer({
       // eslint-disable-next-line no-console
       console.warn(
         `[DigestiveSystem:${region}] classified ${url.split('/').pop()} — ` +
-          `${partMeshes.size} parts, ${unclassified} unclassified · ` +
+          `${kindByMesh.size} meshes, ${unclassified} unclassified · ` +
           `bbox x[${min.x.toFixed(2)}..${max.x.toFixed(2)}] ` +
           `y[${min.y.toFixed(2)}..${max.y.toFixed(2)}] ` +
           `z[${min.z.toFixed(2)}..${max.z.toFixed(2)}]`,
       );
     }
 
-    return { processedScene: cloned, partMeshes, kindByMesh };
+    return { processedScene: cloned, kindByMesh };
   }, [gltf, region, url]);
 
-  // Material swap when selection / hover / xray changes. Same pass
-  // drives per-mesh visibility so we never traverse twice.
-  const hiddenSet = useMemo(() => new Set(hiddenIds), [hiddenIds]);
-  useEffect(() => {
-    partMeshes.forEach((mesh, id) => {
-      const kind = kindByMesh.get(mesh);
-      if (!kind) return;
-      const isSelected = id === selectedId;
-      const isHovered = id === hoveredId;
-      mesh.material = resolveMaterial(kind, isSelected, isHovered, xrayMode);
-      if (isolatedId !== null) {
-        mesh.visible = id === isolatedId;
-      } else {
-        mesh.visible = !hiddenSet.has(id);
-      }
-    });
-  }, [partMeshes, kindByMesh, selectedId, hoveredId, xrayMode, hiddenSet, isolatedId]);
-
-  // Selected-mesh pulse — subtle scale wobble.
-  const selectedMeshRef = useRef<THREE.Mesh | null>(null);
-  useEffect(() => {
-    selectedMeshRef.current =
-      selectedId ? (partMeshes.get(selectedId) ?? null) : null;
-  }, [partMeshes, selectedId]);
+  useParts('digestive', kindByMesh, { selectedId, hoveredId, isolatedId, hiddenIds, xrayMode }, resolveMaterial);
 
   // Peristalsis group ref — only the alimentary region pulses. The
   // intestinal wave is a slow, gentle breathing-style scale change
@@ -691,15 +636,6 @@ function RegionalDigestiveRenderer({
   // (migrating motor complex) cadence.
   const peristalsisGroupRef = useRef<THREE.Group | null>(null);
   useFrame(() => {
-    partMeshes.forEach((mesh) => {
-      if (mesh !== selectedMeshRef.current && mesh.scale.x !== 1) {
-        mesh.scale.setScalar(1);
-      }
-    });
-    if (selectedMeshRef.current) {
-      const t = Date.now() * 0.003;
-      selectedMeshRef.current.scale.setScalar(1 + Math.sin(t) * 0.015 * bodyMotion());
-    }
     if (peristalsisGroupRef.current && region === 'alimentary' && peristalsisEnabled) {
       // 6 cycles per minute = 0.1 Hz, period 10 s. Gentle ramp using
       // pure sine — the alimentary canal has no I:E ratio to mimic, so

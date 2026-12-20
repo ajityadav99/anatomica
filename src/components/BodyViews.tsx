@@ -7,13 +7,15 @@ import { useAnatomyStore } from '@/store/useAnatomyStore';
 import { CameraGuide, type OrbitLike } from '@/lib/cameraGuide';
 import CrossSection from './CrossSection';
 import ExplodeView from './ExplodeView';
+import FoundPart from './FoundPart';
 
 type Controls = OrbitLike & THREE.EventDispatcher<{ start: object }>;
 
 /**
- * The two special views of the body: cross-section and explode, one at a time.
- * Both move the camera to show their result, so this remembers where it was and
- * brings it back when the view is closed.
+ * Whatever moves the camera by itself. That is the two special views of the
+ * body, cross-section and explode, one at a time: this remembers where the
+ * camera was and brings it back when the view is closed. And it is the search,
+ * which flies to what was found.
  */
 export default function BodyViews() {
   const guide = useMemo(() => new CameraGuide(), []);
@@ -29,7 +31,7 @@ export default function BodyViews() {
         target: controls.target.clone(),
         position: get().camera.position.clone(),
       };
-    } else if (home.current) {
+    } else if (home.current && !useAnatomyStore.getState().found) {
       guide.aim(home.current.target, home.current.position);
     }
   }, [open, controls, guide, get]);
@@ -54,6 +56,7 @@ export default function BodyViews() {
     <>
       <CrossSection guide={guide} />
       <ExplodeView guide={guide} />
+      <FoundPart guide={guide} />
     </>
   );
 }

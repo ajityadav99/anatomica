@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import { useFrame, ThreeEvent } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
+import { resizePart } from '@/lib/partLooks';
+import { usePulse } from '@/lib/useParts';
 import {
   INTEGUMENTARY_COLORS,
   SKIN_SAMPLE_PROFILES,
@@ -752,19 +754,13 @@ function SkinBlockScene({
     });
   }, [meshIndex, selectedId, hoveredId, xrayMode]);
 
-  // Track the currently-selected mesh group so the pulse can find it
-  // without recomputing each frame. Declared BEFORE useFrame so the
-  // closure captures a defined identifier (it would still work via TDZ
-  // semantics because useFrame fires post-render, but explicit ordering
-  // is clearer to read).
-  const selectedMeshes = useRef<THREE.Mesh[]>([]);
-  useEffect(() => {
-    selectedMeshes.current = selectedId
-      ? meshIndex.idToMeshes.get(selectedId) ?? []
-      : [];
-  }, [selectedId, meshIndex]);
+  const selectedMeshes = useMemo(
+    () => (selectedId && meshIndex.idToMeshes.get(selectedId)) || [],
+    [selectedId, meshIndex],
+  );
+  usePulse(selectedMeshes);
 
-  // Selection pulse + sweat-gland pulse.
+  // Sweat-gland pulse.
   useFrame(() => {
     const now = Date.now();
     const { idToMeshes } = meshIndex;
@@ -775,9 +771,8 @@ function SkinBlockScene({
       const sweatMeshes = idToMeshes.get('eccrine_sweat_gland') ?? [];
       const ductMeshes  = idToMeshes.get('eccrine_sweat_duct')  ?? [];
       sweatMeshes.forEach((m, i) => {
-        if (m === selectedMeshes.current[0]) return;
-        const s = 1 + Math.sin(phase + i * 0.7) * 0.02;
-        m.scale.setScalar(s);
+        if (selectedMeshes.includes(m)) return;
+        resizePart(m, 1 + Math.sin(phase + i * 0.7) * 0.02);
       });
       ductMeshes.forEach((m) => {
         const mat = m.material as THREE.MeshPhysicalMaterial;
@@ -785,13 +780,6 @@ function SkinBlockScene({
           mat.emissiveIntensity = 0.15 + (Math.sin(phase) + 1) * 0.07;
         }
       });
-    }
-
-    // Selection pulse — single mesh group, 0.5 Hz.
-    const sel = selectedMeshes.current;
-    if (sel.length > 0) {
-      const s = 1 + Math.sin(now * 0.003) * 0.015;
-      sel.forEach((m) => m.scale.setScalar(s));
     }
   });
 

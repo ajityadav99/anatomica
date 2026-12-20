@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
+import { titleOf } from '@/lib/structures';
+import NoDescription from './NoDescription';
 import {
   ALL_ARTICULAR,
   ARTICULAR_COLORS,
@@ -9,7 +11,6 @@ import {
   ARTICULAR_KIND_LABEL,
   getArticularById,
   getArticularByIdStrict,
-  prettifyArticularName,
   type ArticularData,
   type ArticularRegion,
   type ArticularKind,
@@ -100,35 +101,19 @@ function DetailsTab({
           <p className="text-[11px] italic text-gray-500 mb-2">{part.latin}</p>
         )}
 
-        <div className="bg-[#0d1525] border border-[#2a3a50] rounded-lg p-3">
-          <div className="flex items-center gap-2 mb-2">
-            {isCurated ? (
-              <>
-                <Info size={12} className="text-amber-400" />
-                <span className="text-amber-300 text-[10px] font-semibold tracking-wider uppercase">
-                  Anatomical role
-                </span>
-              </>
-            ) : (
-              <>
-                <Info size={12} className="text-orange-400" />
-                <span className="text-orange-300 text-[10px] font-semibold tracking-wider uppercase">
-                  Auto-classified
-                </span>
-              </>
-            )}
+        {isCurated ? (
+          <div className="bg-[#0d1525] border border-[#2a3a50] rounded-lg p-3">
+            <div className="flex items-center gap-2 mb-2">
+              <Info size={12} className="text-amber-400" />
+              <span className="text-amber-300 text-[10px] font-semibold tracking-wider uppercase">
+                Anatomical role
+              </span>
+            </div>
+            <p className="text-xs text-gray-300 leading-relaxed">{part.description}</p>
           </div>
-          <p className="text-xs text-gray-300 leading-relaxed">{part.description}</p>
-          {!isCurated && (
-            <p className="mt-2 text-[10px] text-gray-500 italic">
-              This leaf isn&apos;t in the curated catalogue yet — kind / region inferred from the name.
-              Add a curated entry in{' '}
-              <code className="text-[10px] text-gray-300 bg-[#1e293b] px-1 rounded">
-                src/data/articularMetadata.ts
-              </code>.
-            </p>
-          )}
-        </div>
+        ) : (
+          <NoDescription name={titleOf('articular', rawId)} system="articular" />
+        )}
 
         {part.facts && part.facts.length > 0 && (
           <div className="mt-3 bg-[#0d1525] border border-[#2a3a50] rounded-lg p-3">
@@ -460,9 +445,9 @@ export default function ArticularInfoPanel() {
     setSelectedId(null);
   };
 
-  const headerName = resolved
+  const headerName = resolved?.isCurated
     ? resolved.entry.name
-    : selectedId ? prettifyArticularName(selectedId) : 'Articular';
+    : selectedId ? titleOf('articular', selectedId) : 'Articular';
 
   return (
     <div className="absolute right-0 top-0 w-80 h-full bg-[#111827]/98 backdrop-blur-md border-l border-[#1e293b] z-40 flex flex-col overflow-hidden animate-slide-in-right">

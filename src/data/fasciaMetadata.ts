@@ -216,6 +216,28 @@ const KIND_REGION: Record<FasciaKind, FasciaRegion> = {
   bone_core:            'limb_cross_section',
 };
 
+// ─── Kind → sidebar switch ──────────────────────────────────────────
+
+/**
+ * Which of the five sidebar switches shows each kind. The "context" switch
+ * covers the bone and muscle, so the fascia can be seen on its own.
+ */
+export const FASCIA_LAYER: Record<
+  FasciaKind,
+  'superficial' | 'deep' | 'septa' | 'sheaths' | 'context'
+> = {
+  skin_overlay:         'superficial',
+  subcutaneous_fat:     'superficial',
+  superficial_fascia:   'superficial',
+  deep_fascia:          'deep',
+  intermuscular_septum: 'septa',
+  epimysium:            'sheaths',
+  perimysium:           'sheaths',
+  endomysium:           'sheaths',
+  compartment_muscle:   'context',
+  bone_core:            'context',
+};
+
 // ─── Lookups ────────────────────────────────────────────────────────
 
 export function getFasciaByIdStrict(id: string): FasciaData | undefined {

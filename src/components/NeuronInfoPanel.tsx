@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { openPanels } from '@/lib/showStructure';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
 import {
   ALL_NEURON,
@@ -36,10 +37,10 @@ import {
  * Browse), parts grouped by zone (cell_body / dendrites / axon /
  * synapse). Footer carries the optional Versal CC BY 4.0 attribution.
  *
- * Mounts at `right-[40rem]` so it stacks left of UrinaryInfoPanel and
- * NephronInfoPanel when several are open — three nested histology
- * panels would push the user out of the viewport, so the panel is
- * self-gating: it only renders when the neuron inset is on.
+ * Stacks left of the panels that are open already, such as UrinaryInfoPanel
+ * and NephronInfoPanel — three nested histology panels would push the user
+ * out of the viewport, so the panel is self-gating: it only renders when the
+ * neuron inset is on.
  */
 
 type NeuronZone = NeuronData['zone'];
@@ -394,6 +395,11 @@ export default function NeuronInfoPanel() {
     (s) => s.systems.find((sys) => sys.id === 'nervous')?.enabled ?? false,
   );
   const insetVisible = useAnatomyStore((s) => s.neuronInsetVisible);
+  // How many panels are open at the right side: one of a body system, and the nephron's.
+  const neighbours = useAnatomyStore((s) => {
+    const open = openPanels(s);
+    return Number(open.some((id) => id !== 'nephron' && id !== 'neuron')) + Number(open.includes('nephron'));
+  });
 
   const [tab, setTab] = useState<'details' | 'browse'>('browse');
 
@@ -421,10 +427,10 @@ export default function NeuronInfoPanel() {
     : selectedId ? fallbackName : 'Neuron + Synapse';
 
   return (
-    // Sit further left than the nephron panel so the two don't collide.
-    // The user can have urinary, nephron, and neuron panels all open at
-    // once without losing any content.
-    <div className="absolute right-[40rem] top-0 w-80 h-full bg-[#111827]/98 backdrop-blur-md border-l border-[#1e293b] z-40 flex flex-col overflow-hidden animate-slide-in-right">
+    // Sit further left than the panels that are open already, so they don't
+    // collide. The user can have urinary, nephron, and neuron panels all open
+    // at once without losing any content.
+    <div className={`absolute ${['right-0', 'right-80', 'right-[40rem]'][neighbours]} top-0 w-80 h-full bg-[#111827]/98 backdrop-blur-md border-l border-[#1e293b] z-40 flex flex-col overflow-hidden animate-slide-in-right`}>
       <div className="px-4 py-3 border-b border-[#1e293b] flex-shrink-0">
         <div className="flex items-start justify-between gap-2">
           <div className="flex-1 min-w-0">

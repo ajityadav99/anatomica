@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
+import { titleOf } from '@/lib/structures';
 import {
   getRespiratoryById,
-  prettifyRespiratorySlug,
   getRespiratorySide,
 } from '@/data/respiratoryMetadata';
 
@@ -33,16 +33,14 @@ export default function RespiratoryHoverTooltip() {
       return {
         name: curated.name,
         sub: `${curated.region} · ${curated.type.replace(/_/g, ' ')}`,
-        curated: true,
       };
     }
     const side = getRespiratorySide(hoveredId);
     const sideLabel =
       side === 'right' ? 'right side' : side === 'left' ? 'left side' : '';
     return {
-      name: prettifyRespiratorySlug(hoveredId),
+      name: titleOf('respiratory', hoveredId),
       sub: sideLabel,
-      curated: false,
     };
   }, [hoveredId]);
 
@@ -67,11 +65,6 @@ export default function RespiratoryHoverTooltip() {
       <p className="text-rose-300 text-xs font-semibold">{data.name}</p>
       {data.sub && (
         <p className="text-gray-500 text-[10px] mt-0.5 capitalize">{data.sub}</p>
-      )}
-      {!data.curated && (
-        <p className="text-gray-600 text-[9px] italic mt-0.5">
-          (auto-named — click for details)
-        </p>
       )}
     </div>
   );

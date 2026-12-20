@@ -1,12 +1,13 @@
 'use client';
 
-import { useMemo, useRef, useCallback, useEffect, useState } from 'react';
+import { useMemo, useCallback, useEffect, useState } from 'react';
 import * as THREE from 'three';
-import { useFrame, ThreeEvent } from '@react-three/fiber';
+import { ThreeEvent } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
-import { bodyMotion } from '@/lib/bodyMotion';
+import { partId, partName } from '@/lib/partNames';
+import { useParts } from '@/lib/useParts';
 import {
   REPRODUCTIVE_COLORS,
   type ReproductiveKind,
@@ -233,22 +234,6 @@ function classifyKind(slug: string): FemaleKind {
   return 'uterus';
 }
 
-function getNodeName(node: THREE.Object3D): string {
-  const u = node.userData?.name;
-  return typeof u === 'string' && u.length > 0 ? u : node.name ?? '';
-}
-
-// The Maastricht preprocessor writes nodes with the slug already as the
-// node name (`uterus`, `fallopian_tube_l`, …), so slugify is identity
-// after a light normalisation.
-function slugifyName(raw: string): string {
-  return raw
-    .toLowerCase()
-    .replace(/\s+/g, '_')
-    .replace(/[^a-z0-9_]/g, '')
-    .replace(/^_+|_+$/g, '');
-}
-
 // ─── LOADER ──────────────────────────────────────────────────────────
 
 function createGltfLoader(): GLTFLoader {
@@ -309,22 +294,20 @@ function FemalePartitionRenderer({
     return () => { cancelled = true; };
   }, [url, region]);
 
-  const { processedScene, meshMap, kindMap } = useMemo(() => {
+  const { processedScene, kindMap } = useMemo(() => {
     if (!gltf) {
       return {
         processedScene: null as THREE.Object3D | null,
-        meshMap: new Map<string, THREE.Mesh>(),
         kindMap: new Map<THREE.Mesh, FemaleKind>(),
       };
     }
     const cloned = gltf.scene.clone(true);
-    const meshMap = new Map<string, THREE.Mesh>();
     const kindMap = new Map<THREE.Mesh, FemaleKind>();
 
     cloned.traverse((child) => {
       if (!(child instanceof THREE.Mesh)) return;
-      const raw = getNodeName(child);
-      const id = slugifyName(raw);
+      const raw = partName(child);
+      const id = partId(raw);
       const kind = classifyKind(id);
       child.userData.reproductiveId = id;
       child.userData.reproductiveKind = kind;
@@ -332,7 +315,6 @@ function FemalePartitionRenderer({
       child.castShadow = true;
       child.receiveShadow = true;
       child.visible = true;
-      if (!meshMap.has(id)) meshMap.set(id, child);
       kindMap.set(child, kind);
     });
 
@@ -343,44 +325,13 @@ function FemalePartitionRenderer({
     if (typeof window !== 'undefined') {
       // eslint-disable-next-line no-console
       console.warn(
-        `[FemaleReproductiveSystem:${region}] loaded ${url.split('/').pop()} — ${meshMap.size} leaves`,
+        `[FemaleReproductiveSystem:${region}] loaded ${url.split('/').pop()} — ${kindMap.size} meshes`,
       );
     }
-    return { processedScene: cloned, meshMap, kindMap };
+    return { processedScene: cloned, kindMap };
   }, [gltf, url, region]);
 
-  // Visibility: isolate > hidden > normal.
-  useEffect(() => {
-    meshMap.forEach((mesh, id) => {
-      if (isolatedId !== null) {
-        mesh.visible = id === isolatedId;
-      } else {
-        mesh.visible = !hiddenIds.includes(id);
-      }
-    });
-  }, [meshMap, hiddenIds, isolatedId]);
-
-  // Material swaps.
-  useEffect(() => {
-    meshMap.forEach((mesh, id) => {
-      const kind = kindMap.get(mesh);
-      if (!kind) return;
-      mesh.material = resolveMaterial(kind, id === selectedId, id === hoveredId, xrayMode);
-    });
-  }, [meshMap, kindMap, selectedId, hoveredId, xrayMode]);
-
-  // Selection pulse.
-  const selectedMeshRef = useRef<THREE.Mesh | null>(null);
-  useEffect(() => {
-    selectedMeshRef.current = selectedId ? (meshMap.get(selectedId) ?? null) : null;
-  }, [meshMap, selectedId]);
-
-  useFrame(() => {
-    if (selectedMeshRef.current) {
-      const s = 1 + Math.sin(Date.now() * 0.003) * 0.015 * bodyMotion();
-      selectedMeshRef.current.scale.setScalar(s);
-    }
-  });
+  useParts('reproductive', kindMap, { selectedId, hoveredId, isolatedId, hiddenIds, xrayMode }, resolveMaterial);
 
   const handleClick = useCallback(
     (e: ThreeEvent<MouseEvent>) => {

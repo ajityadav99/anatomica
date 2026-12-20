@@ -33,8 +33,9 @@ import ModelErrorBoundary from './ModelErrorBoundary';
  * Includes environment map for realistic glass/translucent material reflections.
  */
 export default function Viewport3D() {
+  // "isolate" keeps the labels in the 3D scene behind the panels and the search label.
   return (
-    <div className="w-full h-full bg-gradient-to-b from-[#0a0e1a] via-[#0d1525] to-[#060a12]">
+    <div className="isolate w-full h-full bg-gradient-to-b from-[#0a0e1a] via-[#0d1525] to-[#060a12]">
       <Canvas
         camera={{
           position: [0, 0, 280],

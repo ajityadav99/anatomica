@@ -370,7 +370,7 @@ const ENTRIES: ArticularData[] = [
 
   // ── FOOT ────────────────────────────────────────────────────────
   {
-    id: 'long_plantar_ligament',
+    id: 'long_plantar_ligament_r',
     name: 'Long plantar ligament',
     region: 'foot', kind: 'ligament', side: 'center',
     description:
@@ -413,6 +413,15 @@ const KIND_DEFAULT_REGION: Record<ArticularKind, ArticularRegion> = {
 // ─── Region classifier (used by the renderer to bucket meshes by name) ─
 
 const REGION_PATTERNS: Array<[RegExp, ArticularRegion]> = [
+  // Names that would also fit the wrong pattern further down, or none at all.
+  [/retinaculum of ankle|fibular retinaculum|tibionavicular/i, 'ankle'],
+  [/\btoe\b|ligaments? of (proximal|distal) interphalangeal|interphalangeal(?! joint)|bursa of tibialis anterior/i, 'foot'],
+  [/prepatellar|bursa of sartorius|tuberosity of tibia/i, 'knee'],
+  [/coracoclavicular|humeral ligament|steroclavicular/i, 'shoulder'],
+  [/bursa of triceps/i, 'elbow'],
+  [/distal phalangeal/i, 'hand'],
+  [/ishciofemoral/i, 'hip'],
+
   // Specific tissue with multi-region overlap — pelvis must come before hip.
   [/(sacro.iliac|sacrospin|sacrotuber|interpubic|iliolumbar|\bpubic ligament|intercornual)/i, 'pelvis'],
 
@@ -494,8 +503,7 @@ export function getArticularById(id: string): ArticularData | undefined {
     region,
     kind,
     side,
-    description:
-      'No curated entry for this structure yet — add one in `src/data/articularMetadata.ts`.',
+    description: '',
   };
 }
 

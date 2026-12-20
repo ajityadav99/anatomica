@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { currentlyFound } from '@/lib/showStructure';
 import { useAnatomyStore, CAMERA_PRESETS } from '@/store/useAnatomyStore';
 
 /**
@@ -15,7 +16,8 @@ import { useAnatomyStore, CAMERA_PRESETS } from '@/store/useAnatomyStore';
  *   V - Explode view on/off
  *   [ / ] - Decrease / Increase skin opacity
  *   ? or / - Toggle shortcuts help
- *   Escape - Close panels / deselect bone / leave the cross-section or explode view
+ *   Escape - Close panels / deselect bone / leave the cross-section or explode view /
+ *            stop marking the search result
  *   Arrow keys - Pan (handled by OrbitControls natively)
  */
 export default function KeyboardHandler() {
@@ -30,7 +32,8 @@ export default function KeyboardHandler() {
   const setShowBoneInfoPanel = useAnatomyStore((s) => s.setShowBoneInfoPanel);
   const skinOpacity = useAnatomyStore((s) => s.skinOpacity);
   const setSkinOpacity = useAnatomyStore((s) => s.setSkinOpacity);
-  const searchQuery = useAnatomyStore((s) => s.searchQuery);
+  const found = useAnatomyStore(currentlyFound);
+  const clearFound = useAnatomyStore((s) => s.clearFound);
   const showCrossSections = useAnatomyStore((s) => s.showCrossSections);
   const setShowCrossSections = useAnatomyStore((s) => s.setShowCrossSections);
   const explodeMode = useAnatomyStore((s) => s.explodeMode);
@@ -116,6 +119,8 @@ export default function KeyboardHandler() {
           setShowShortcutsHelp(false);
         } else if (showCrossSections) {
           setShowCrossSections(false);
+        } else if (found) {
+          clearFound();
         } else {
           setExplodeMode(false);
         }
@@ -125,7 +130,7 @@ export default function KeyboardHandler() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [setCameraPreset, triggerResetView, toggleGender, toggleXrayMode, showShortcutsHelp, setShowShortcutsHelp, selectedBoneId, setSelectedBoneId, setShowBoneInfoPanel, skinOpacity, setSkinOpacity, searchQuery, showCrossSections, setShowCrossSections, explodeMode, setExplodeMode]);
+  }, [setCameraPreset, triggerResetView, toggleGender, toggleXrayMode, showShortcutsHelp, setShowShortcutsHelp, selectedBoneId, setSelectedBoneId, setShowBoneInfoPanel, skinOpacity, setSkinOpacity, found, clearFound, showCrossSections, setShowCrossSections, explodeMode, setExplodeMode]);
 
   return null;
 }

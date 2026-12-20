@@ -1,12 +1,14 @@
 'use client';
 
-import { useMemo, useRef, useCallback, useEffect } from 'react';
+import { useMemo, useCallback, useEffect } from 'react';
 import * as THREE from 'three';
-import { useFrame, ThreeEvent } from '@react-three/fiber';
+import { ThreeEvent } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
+import { usePulse } from '@/lib/useParts';
 import {
   FASCIA_COLORS,
+  FASCIA_LAYER,
   type FasciaKind,
 } from '@/data/fasciaMetadata';
 
@@ -209,28 +211,6 @@ function resolveMaterial(
   return m.base;
 }
 
-// ─── REGION MAP ─────────────────────────────────────────────────────
-//
-// Drives the 5 store regions ('superficial' / 'deep' / 'septa' /
-// 'sheaths' / 'context'). The context bucket toggles the bone + muscle
-// reference geometry so the user can isolate the fascial layers alone.
-
-const KIND_REGION: Record<
-  FasciaKind,
-  'superficial' | 'deep' | 'septa' | 'sheaths' | 'context'
-> = {
-  skin_overlay:         'superficial',
-  subcutaneous_fat:     'superficial',
-  superficial_fascia:   'superficial',
-  deep_fascia:          'deep',
-  intermuscular_septum: 'septa',
-  epimysium:            'sheaths',
-  perimysium:           'sheaths',
-  endomysium:           'sheaths',
-  compartment_muscle:   'context',
-  bone_core:            'context',
-};
-
 // ─── SCENE BUILDER ──────────────────────────────────────────────────
 
 interface BuiltMesh {
@@ -266,7 +246,7 @@ function buildFasciaScene(profile: FasciaProfile, limb: 'arm' | 'thigh' | 'leg')
     position: [number, number, number] = [0, 0, 0],
     rotation?: [number, number, number],
   ) {
-    const region = KIND_REGION[kind];
+    const region = FASCIA_LAYER[kind];
     const mesh = new THREE.Mesh(geometry, MATERIALS[kind].base);
     mesh.position.set(...position);
     if (rotation) mesh.rotation.set(...rotation);
@@ -445,17 +425,10 @@ export default function FasciaSystem() {
     });
   }, [meshIndex, selectedId, hoveredId, xrayMode]);
 
-  const selectedRef = useRef<THREE.Mesh[]>([]);
-  useEffect(() => {
-    selectedRef.current = selectedId ? (meshIndex.idToMeshes.get(selectedId) ?? []) : [];
-  }, [selectedId, meshIndex]);
-
-  useFrame(() => {
-    if (selectedRef.current.length > 0) {
-      const s = 1 + Math.sin(Date.now() * 0.003) * 0.015;
-      selectedRef.current.forEach((m) => m.scale.setScalar(s));
-    }
-  });
+  usePulse(useMemo(
+    () => (selectedId && meshIndex.idToMeshes.get(selectedId)) || [],
+    [selectedId, meshIndex],
+  ));
 
   const handleClick = useCallback(
     (e: ThreeEvent<MouseEvent>) => {

@@ -7,6 +7,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
 import { bodyMotion } from '@/lib/bodyMotion';
+import { partId, partName } from '@/lib/partNames';
+import { useParts } from '@/lib/useParts';
 import { VESSEL_COLORS, getVesselById } from '@/data/vesselMetadata';
 import { AT_SCALE, AT_ROTATION, AT_POSITION } from './anatomicaTransforms';
 import { getDracoLoader } from './dracoLoader';
@@ -225,16 +227,10 @@ function createGltfLoader(): GLTFLoader {
 
 const DASH_RE = /-\s*(heart|arteries|veins)\s*$/i;
 
-function getNodeName(node: THREE.Object3D): string {
-  const original = node.userData?.name;
-  if (typeof original === 'string' && original.length > 0) return original;
-  return node.name ?? '';
-}
-
 function classifyVesselKind(mesh: THREE.Object3D): VesselKind | null {
   let node: THREE.Object3D | null = mesh.parent;
   while (node) {
-    const m = getNodeName(node).match(DASH_RE);
+    const m = partName(node).match(DASH_RE);
     if (m) {
       const t = m[1].toLowerCase();
       if (t === 'heart') return 'heart';
@@ -244,27 +240,6 @@ function classifyVesselKind(mesh: THREE.Object3D): VesselKind | null {
     node = node.parent;
   }
   return null;
-}
-
-// Slug conversion — mirrors MuscularSystem.tsx's slugifyName so the ids in
-// `vesselMetadata.ts` line up with what the runtime produces from raw mesh
-// names (e.g. "Right common carotid artery" → "right_common_carotid_artery").
-function sideFromName(n: string): 'left' | 'right' | 'center' {
-  if (/\.r\s*$/.test(n)) return 'right';
-  if (/\.l\s*$/.test(n)) return 'left';
-  return 'center';
-}
-
-function slugifyName(raw: string): string {
-  const side = sideFromName(raw);
-  const base = raw.replace(/\.(r|l)\s*$/, '').trim();
-  const slug = base
-    .toLowerCase()
-    .replace(/\u200b/g, '')
-    .replace(/[()']/g, '')
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '');
-  return side === 'left' ? `${slug}_l` : side === 'right' ? `${slug}_r` : slug;
 }
 
 // ─── REGIONAL VESSEL RENDERER ───────────────────────────────────────
@@ -331,16 +306,14 @@ function RegionalVesselRenderer({
   // Classify + tag every mesh in the loaded scene. We clone first because
   // GLTFLoader caches the parsed scene and reusing it across mounts (e.g.
   // toggling region visibility) would cross-contaminate userData / materials.
-  const { processedScene, vesselMeshes, kindByMesh } = useMemo(() => {
+  const { processedScene, kindByMesh } = useMemo(() => {
     if (!gltf) {
       return {
         processedScene: null as THREE.Object3D | null,
-        vesselMeshes: new Map<string, THREE.Mesh>(),
         kindByMesh: new Map<THREE.Mesh, VesselKind>(),
       };
     }
     const cloned = gltf.scene.clone(true);
-    const vesselMeshes = new Map<string, THREE.Mesh>();
     const kindByMesh = new Map<THREE.Mesh, VesselKind>();
     let unclassified = 0;
 
@@ -352,17 +325,12 @@ function RegionalVesselRenderer({
         unclassified++;
         return;
       }
-      const raw = getNodeName(child);
-      const id = slugifyName(raw);
-      child.userData.vesselId = id;
+      child.userData.vesselId = partId(partName(child));
       child.userData.vesselKind = kind;
       child.material = MATERIALS[kind].base;
       child.castShadow = true;
       child.receiveShadow = true;
       child.visible = true;
-      // The same id can appear in both heart.glb (e.g. coronary arteries)
-      // and arteries.glb if a mesh straddles regions; keep the first wins.
-      if (!vesselMeshes.has(id)) vesselMeshes.set(id, child);
       kindByMesh.set(child, kind);
     });
 
@@ -385,35 +353,17 @@ function RegionalVesselRenderer({
       // eslint-disable-next-line no-console
       console.warn(
         `[CirculatorySystem:${region}] classified ${url.split('/').pop()} — ` +
-          `${vesselMeshes.size} vessels, ${unclassified} unclassified · ` +
+          `${kindByMesh.size} meshes, ${unclassified} unclassified · ` +
           `bbox x[${min.x.toFixed(2)}..${max.x.toFixed(2)}] ` +
           `y[${min.y.toFixed(2)}..${max.y.toFixed(2)}] ` +
           `z[${min.z.toFixed(2)}..${max.z.toFixed(2)}]`,
       );
     }
 
-    return { processedScene: cloned, vesselMeshes, kindByMesh };
+    return { processedScene: cloned, kindByMesh };
   }, [gltf, region, url]);
 
-  // Material swap when selection / hover / xray changes. O(n) over vessel
-  // count — fine for the largest GLB (arteries, ~420 meshes).
-  useEffect(() => {
-    vesselMeshes.forEach((mesh, id) => {
-      const kind = kindByMesh.get(mesh);
-      if (!kind) return;
-      const isSelected = id === selectedVesselId;
-      const isHovered = id === hoveredVesselId;
-      mesh.material = resolveMaterial(kind, isSelected, isHovered, xrayMode);
-    });
-  }, [vesselMeshes, kindByMesh, selectedVesselId, hoveredVesselId, xrayMode]);
-
-  // Selected-mesh pulse — subtle scale wobble, identical pattern to
-  // MuscularSystem so the two systems feel consistent.
-  const selectedMeshRef = useRef<THREE.Mesh | null>(null);
-  useEffect(() => {
-    selectedMeshRef.current =
-      selectedVesselId ? (vesselMeshes.get(selectedVesselId) ?? null) : null;
-  }, [vesselMeshes, selectedVesselId]);
+  useParts('cardiovascular', kindByMesh, { selectedId: selectedVesselId, hoveredId: hoveredVesselId, xrayMode }, resolveMaterial);
 
   // Heartbeat group ref — only the heart region pulses. Animating the outer
   // group means every chamber/valve/papillary mesh shares one transform
@@ -423,15 +373,6 @@ function RegionalVesselRenderer({
   // motion should feel alive without distracting from anatomy reading.
   const heartbeatGroupRef = useRef<THREE.Group | null>(null);
   useFrame(() => {
-    vesselMeshes.forEach((mesh) => {
-      if (mesh !== selectedMeshRef.current && mesh.scale.x !== 1) {
-        mesh.scale.setScalar(1);
-      }
-    });
-    if (selectedMeshRef.current) {
-      const t = Date.now() * 0.003;
-      selectedMeshRef.current.scale.setScalar(1 + Math.sin(t) * 0.015 * bodyMotion());
-    }
     if (heartbeatGroupRef.current && region === 'heart' && heartbeatEnabled) {
       // Systolic contraction → diastolic relaxation, shaped so the contraction
       // is faster than the relaxation (reads as a real heartbeat, not a

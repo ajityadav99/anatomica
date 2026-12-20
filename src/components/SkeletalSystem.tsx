@@ -6,6 +6,7 @@ import { useFrame, useLoader, ThreeEvent } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
 import { bodyMotion } from '@/lib/bodyMotion';
+import { resizePart } from '@/lib/partLooks';
 import { ALL_BONES, BoneData, BONE_COLORS } from '@/data/boneMetadata';
 import {
   AT_SCALE,
@@ -229,13 +230,9 @@ function GlbBoneMesh({
 
   // Pulse animation when selected
   useFrame(() => {
-    if (groupRef.current && isSelected) {
-      const t = Date.now() * 0.003;
-      const pulse = 1 + Math.sin(t) * 0.015 * bodyMotion();
-      groupRef.current.scale.setScalar(pulse);
-    } else if (groupRef.current) {
-      groupRef.current.scale.setScalar(1);
-    }
+    if (!groupRef.current) return;
+    const t = Date.now() * 0.003;
+    resizePart(groupRef.current, isSelected ? 1 + Math.sin(t) * 0.015 * bodyMotion() : 1);
   });
 
   const handleClick = useCallback(

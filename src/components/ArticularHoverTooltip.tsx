@@ -2,12 +2,12 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
+import { titleOf } from '@/lib/structures';
 import {
   ARTICULAR_REGION_LABEL,
   ARTICULAR_KIND_LABEL,
   getArticularById,
   getArticularByIdStrict,
-  prettifyArticularName,
 } from '@/data/articularMetadata';
 
 /**
@@ -31,16 +31,14 @@ export default function ArticularHoverTooltip() {
         latin: curated.latin,
         region: ARTICULAR_REGION_LABEL[curated.region],
         kind: ARTICULAR_KIND_LABEL[curated.kind],
-        curated: true,
       };
     }
     const fallback = getArticularById(hoveredId);
     return {
-      name: prettifyArticularName(hoveredId),
+      name: titleOf('articular', hoveredId),
       latin: undefined,
       region: fallback ? ARTICULAR_REGION_LABEL[fallback.region] : '',
       kind: fallback ? ARTICULAR_KIND_LABEL[fallback.kind] : '',
-      curated: false,
     };
   }, [hoveredId]);
 
@@ -67,11 +65,6 @@ export default function ArticularHoverTooltip() {
         <p className="text-gray-500 text-[10px] mt-0.5">
           {data.region}
           {data.kind && ` · ${data.kind}`}
-        </p>
-      )}
-      {!data.curated && (
-        <p className="text-gray-600 text-[9px] italic mt-0.5">
-          (auto-classified — click for details)
         </p>
       )}
     </div>

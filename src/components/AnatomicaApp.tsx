@@ -38,6 +38,7 @@ import LessonPlayer from './LessonPlayer';
 import QuizMode from './QuizMode';
 import BloodFlowLegend from './BloodFlowLegend';
 import BodyViewPanel from './BodyViewPanel';
+import FoundLabel from './FoundLabel';
 
 // Keys for localStorage persistence of Learn-mode completion progress.
 const LS_LESSONS_KEY = 'anatomica.learn.completedLessons';
@@ -155,8 +156,9 @@ export default function AnatomicaApp() {
           <GenderIndicator />
           <ShortcutsHelp />
 
-          {/* Cross-section / explode view controls (top left) */}
+          {/* Cross-section / explode view controls, or the search result (top left) */}
           <BodyViewPanel />
+          <FoundLabel />
 
           {/* Phase 1: Bone info panel (right side) */}
           <BoneInfoPanel />
@@ -177,8 +179,8 @@ export default function AnatomicaApp() {
           <NervousInfoPanel />
 
           {/* Phase 16: Neuron + Synapse histology inset info panel.
-              Sits further left of UrinaryInfoPanel (right-[40rem]) so it
-              doesn't collide with the nephron panel when both are open. */}
+              Sits further left of the other panels that are open, so it
+              doesn't collide with them. */}
           <NeuronInfoPanel />
 
           {/* Phase 7: Lymphatic info panel (right side) */}

@@ -1,9 +1,8 @@
 'use client';
 
-import { useMemo } from 'react';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
 import type { NervousSubregion } from '@/store/useAnatomyStore';
-import { ALL_BONES, getBonesByRegion, searchBones, REGION_NAMES, type BoneRegion } from '@/data/boneMetadata';
+import { ALL_BONES, getBonesByRegion, REGION_NAMES, type BoneRegion } from '@/data/boneMetadata';
 import {
   ChevronRight,
   ChevronDown,
@@ -12,7 +11,6 @@ import {
   Lock,
   PanelLeftClose,
   PanelLeftOpen,
-  Bone,
 } from 'lucide-react';
 
 /** Group bones by subRegion within a region */
@@ -34,7 +32,6 @@ export default function Sidebar() {
   const toggleSystem = useAnatomyStore((s) => s.toggleSystem);
   const expandedSystems = useAnatomyStore((s) => s.expandedSystems);
   const toggleExpanded = useAnatomyStore((s) => s.toggleExpanded);
-  const searchQuery = useAnatomyStore((s) => s.searchQuery);
   const selectedBoneId = useAnatomyStore((s) => s.selectedBoneId);
   const setSelectedBoneId = useAnatomyStore((s) => s.setSelectedBoneId);
   const visibleBoneRegions = useAnatomyStore((s) => s.visibleBoneRegions);
@@ -333,12 +330,6 @@ export default function Sidebar() {
     { key: 'foot',     label: 'Foot & toes' },
   ];
 
-  // Search results
-  const searchResults = useMemo(() => {
-    if (!searchQuery || searchQuery.length < 2) return null;
-    return searchBones(searchQuery).slice(0, 20);
-  }, [searchQuery]);
-
   const builtCount = systems.filter((s) => s.built).length;
 
   if (!sidebarOpen) {
@@ -369,34 +360,6 @@ export default function Sidebar() {
           <PanelLeftClose size={16} />
         </button>
       </div>
-
-      {/* Search results overlay */}
-      {searchResults && (
-        <div className="border-b border-[#1e293b] max-h-64 overflow-y-auto">
-          <div className="px-3 py-2 text-[10px] text-gray-500 uppercase tracking-wider">
-            Search Results ({searchResults.length})
-          </div>
-          {searchResults.length === 0 ? (
-            <p className="px-3 py-2 text-xs text-gray-600">No bones found</p>
-          ) : (
-            searchResults.map((bone) => (
-              <button
-                key={bone.id}
-                onClick={() => setSelectedBoneId(bone.id)}
-                className={`w-full text-left px-3 py-2 text-xs hover:bg-[#1e293b]/60 transition-colors flex items-center gap-2 ${
-                  selectedBoneId === bone.id ? 'bg-cyan-500/10 text-cyan-300' : 'text-gray-300'
-                }`}
-              >
-                <Bone size={10} className="text-gray-500 flex-shrink-0" />
-                <div className="min-w-0">
-                  <p className="truncate">{bone.name}</p>
-                  <p className="text-[10px] text-gray-500 italic truncate">{bone.latin}</p>
-                </div>
-              </button>
-            ))
-          )}
-        </div>
-      )}
 
       {/* System tree */}
       <div className="flex-1 overflow-y-auto py-2 scrollbar-thin">

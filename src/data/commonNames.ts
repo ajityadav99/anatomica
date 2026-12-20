@@ -1,0 +1,153 @@
+/**
+ * ANATOMICA — everyday names and other spellings
+ *
+ * What people may type for a structure, next to the names the app uses. Each
+ * line starts with the titles or places it belongs to.
+ */
+export const COMMON_NAMES: [RegExp, ...string[]][] = [
+  // Body systems and regions
+  [/^Skeletal system/, 'skeleton', 'bone', 'bones'],
+  [/^Muscular system/, 'muscle', 'muscles'],
+  [/^Cardiovascular system/, 'circulatory system', 'blood vessels', 'circulation'],
+  [/^Nervous system/, 'nerve', 'nerves'],
+  [/^Lymphatic system/, 'immune system'],
+  [/^Endocrine system/, 'hormones', 'glands'],
+  [/^Integumentary system/, 'skin'],
+  [/^Articular system/, 'joint', 'joints'],
+  [/[Uu]pper limb/, 'arm'],
+  [/[Ll]ower limb/, 'leg'],
+  [/[Aa]xillary/, 'armpit'],
+  [/[Ii]nguinal/, 'groin'],
+
+  // Bones
+  [/^Frontal Bone/, 'forehead bone'],
+  [/^Zygomatic Bone/, 'cheekbone', 'cheek bone'],
+  [/^Nasal Bone/, 'nose bone'],
+  [/^Mandible/, 'jaw', 'jawbone', 'lower jaw'],
+  [/^Maxilla /, 'upper jaw'],
+  [/^Malleus/, 'hammer'],
+  [/^Incus/, 'anvil'],
+  [/^Stapes/, 'stirrup'],
+  [/^Spine \(/, 'backbone', 'back bone', 'spinal column'],
+  [/Vertebra\b/, 'backbone'],
+  [/^Coccyx/, 'tailbone', 'tail bone'],
+  [/^(Sternum|Body of Sternum)/, 'breastbone', 'breast bone'],
+  [/^Clavicle/, 'collarbone', 'collar bone'],
+  [/^Scapula /, 'shoulder blade'],
+  [/^Humerus/, 'upper arm bone'],
+  [/^(Radius|Ulna) /, 'forearm bone'],
+  [/Phalanx \(Digit/, 'finger bone'],
+  [/\(Digit 1\)/, 'thumb'],
+  [/\(Digit 2\)/, 'index finger'],
+  [/\(Digit 3\)/, 'middle finger'],
+  [/\(Digit 4\)/, 'ring finger'],
+  [/\(Digit 5\)/, 'little finger'],
+  [/\(Toe 1\)/, 'big toe', 'great toe'],
+  [/^Hip Bone/, 'pelvic bone', 'ilium', 'ischium', 'pubis'],
+  [/^Femur/, 'thigh bone', 'thighbone'],
+  [/^Patella /, 'kneecap', 'knee cap'],
+  [/^Tibia /, 'shin bone', 'shinbone'],
+  [/^Fibula /, 'calf bone'],
+  [/^Talus/, 'ankle bone'],
+  [/^Calcaneus/, 'heel bone'],
+
+  // Joints
+  [/^Anterior cruciate ligament/, 'ACL'],
+  [/^Posterior cruciate ligament/, 'PCL'],
+  [/^Tibial \(medial\) collateral ligament/, 'MCL'],
+  [/^Fibular collateral ligament/, 'LCL', 'lateral collateral ligament'],
+
+  // Muscles
+  [/^Masseter$/, 'jaw muscle'],
+  [/^Orbicularis oris/, 'lip muscle'],
+  [/^Trapezius/, 'traps'],
+  [/^Latissimus dorsi/, 'lats'],
+  [/^Deltoid/, 'delts', 'shoulder muscle'],
+  [/^Pectoralis/, 'pecs', 'chest muscle'],
+  [/^Rectus abdominis$/, 'abs', 'six pack'],
+  [/^Abdominal muscles$/, 'belly muscles'],
+  [/^Erector spinae/, 'lower back muscle'],
+  [/^Diaphragm$/, 'breathing muscle'],
+  [/^Gluteus/, 'glutes', 'buttock muscle'],
+  [/^(Quadriceps$|Rectus femoris|Vastus)/, 'quads', 'quadriceps', 'thigh muscle'],
+  [/^(Hamstrings$|Biceps femoris|Semitendinosus|Semimembranosus)/, 'hamstring', 'thigh muscle'],
+  [/^(Gastrocnemius|Soleus)/, 'calf muscle'],
+  [/^Calcaneal tendon/, 'Achilles tendon'],
+  [/pollicis/, 'thumb'],
+  [/hallucis/, 'big toe'],
+  [/digiti minimi/, 'little finger', 'little toe'],
+
+  // Heart and vessels
+  [/^Arteries$/, 'artery'],
+  [/^Mitral valve/, 'bicuspid valve'],
+  [/^Superior vena cava/, 'SVC'],
+  [/^Inferior vena cava/, 'IVC'],
+  [/^Right coronary artery/, 'RCA'],
+  [/^Left coronary artery/, 'LCA'],
+  [/^Superior mesenteric artery/, 'SMA'],
+  [/^Inferior mesenteric artery/, 'IMA'],
+  [/^Great saphenous vein/, 'long saphenous vein'],
+  [/^Small saphenous vein/, 'short saphenous vein'],
+
+  // Breathing
+  [/^Nasal cavity/, 'nose'],
+  [/pharynx$/i, 'throat'],
+  [/^Larynx$/, 'voice box', 'vocal cords'],
+  [/^Thyroid cartilage/, 'Adam’s apple'],
+  [/^Trachea/, 'windpipe', 'wind pipe'],
+
+  // Digestion
+  [/^Gingiva/, 'gums'],
+  [/^Teeth$/, 'tooth'],
+  [/(incisor|canine|molar)/, 'tooth', 'teeth'],
+  [/^(Parotid|Submandibular|Sublingual) gland/, 'salivary gland'],
+  [/^Esophagus/, 'oesophagus', 'food pipe', 'gullet'],
+  [/^Stomach$/, 'tummy', 'belly'],
+  [/^Small intestine/, 'small bowel', 'gut'],
+  [/^Large intestine/, 'large bowel', 'colon', 'gut'],
+  [/^Gallbladder/, 'gall bladder'],
+  [/^Anal canal/, 'anus'],
+
+  // Nerves and senses
+  [/^Cerebral hemisphere/, 'cerebrum'],
+  [/^Sclera/, 'white of the eye'],
+  [/^Iris/, 'pupil'],
+  [/^Lacrimal gland/, 'tear gland'],
+  [/^(Lacrimal sac|Nasolacrimal duct)/, 'tear duct'],
+  [/^Tympanic membrane/, 'eardrum', 'ear drum'],
+  [/^Neuron$/, 'nerve cell'],
+  [/^Cochlea /, 'hearing organ'],
+  [/^Vestibule/, 'balance organ'],
+
+  // Lymph, urinary and reproductive organs
+  [/^Lymph nodes$/, 'lymph glands'],
+  [/^Urinary bladder/, 'bladder'],
+  [/^Testis/, 'testicle'],
+  [/^Testes$/, 'testicles'],
+  [/^Ductus deferens/, 'vas deferens'],
+  [/^Seminal gland/, 'seminal vesicle'],
+  [/^Prostate/, 'prostate gland'],
+  [/^Uterus/, 'womb'],
+  [/^Cervix/, 'neck of the womb'],
+  [/^Fallopian tube/, 'uterine tube', 'oviduct'],
+  [/^Vagina/, 'birth canal'],
+
+  // Skin
+  [/^Hair shaft/, 'hair'],
+  [/^Eccrine sweat gland/, 'sweat gland'],
+  [/^Sebaceous gland/, 'oil gland'],
+  [/^Hypodermis/, 'fat'],
+
+  // Other spellings
+  [/oesophag/, 'esophag'],
+  [/[Cc]aec/, 'cec'],
+  [/^Cecum/, 'caecum'],
+  [/[Cc]oeliac/, 'celiac'],
+  [/fibre/, 'fiber'],
+  [/[Pp]ituitary/, 'hypophysis'],
+  [/[Ss]uprarenal/, 'adrenal'],
+  [/[Ff]ibular\b/, 'peroneal'],
+  [/[Ff]ibularis/, 'peroneus'],
+  [/[Pp]eroneal/, 'fibular'],
+  [/[Pp]eroneus/, 'fibularis'],
+];

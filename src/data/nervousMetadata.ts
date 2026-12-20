@@ -454,8 +454,8 @@ export const ALL_NERVOUS: NervousData[] = [
       'Has the longest course of any cranial nerve — descends through the neck and thorax to reach the abdominal viscera. Carries parasympathetic outflow to the heart, lungs and most of the gut (until the splenic flexure of the colon), plus motor to most pharyngeal/laryngeal muscles.',
   },
   {
-    id: 'accessory_nerve_xi_r',
-    name: 'CN XI — Accessory',
+    id: 'accessory_nerve_xi',
+    name: 'Accessory nerve (CN XI)',
     region: 'cranial',
     type: 'cranial_nerve',
     description:
@@ -1114,8 +1114,9 @@ const NERVOUS_BY_ID = new Map<string, NervousData>(
   ALL_NERVOUS.map((n) => [n.id, n]),
 );
 
+/** The entry about a part. Most cover both sides: "fornix_l" finds "fornix". */
 export function getNervousById(id: string): NervousData | undefined {
-  return NERVOUS_BY_ID.get(id);
+  return NERVOUS_BY_ID.get(id) ?? NERVOUS_BY_ID.get(id.replace(/_[lr]$/, ''));
 }
 
 // Convenience: list every curated id for a given region — used by the
