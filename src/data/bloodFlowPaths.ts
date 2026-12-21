@@ -25,14 +25,11 @@
 //       single most-confused fact in cardiovascular physiology.
 //
 // VIRTUAL WAYPOINTS
-//   A few points have no distinct mesh to anchor to and are synthesised by
-//   the component from a real anchor + offset (see VIRTUAL_POINTS there):
-//     • heart_lv / heart_rv / heart_ra / heart_la — the four chambers share
-//       one geometry in the source GLB, so we fan them out around the heart
-//       centroid as the four flow termini.
-//     • lung_r / lung_l — the four pulmonary-artery nodes also share one
-//       geometry; there is no lung mesh in the circulatory model, so the
-//       capillary bed is placed in the lung field beside the pulmonary trunk.
+//   Two points have no mesh to anchor to and are synthesised by the component
+//   from a real anchor + offset (see buildVirtualPoints there):
+//     • lung_r / lung_l — there is no lung mesh in the circulatory model, so
+//       the capillary bed is placed in the lung field beside the pulmonary
+//       trunk.
 
 export type Oxy = 0 | 1;
 
@@ -64,19 +61,11 @@ export const BLOOD_DEOXYGENATED = '#2f6bff'; // venous / pulmonary-artery blue
 export const BLOOD_CAPILLARY = '#b14bd8';
 
 // Ids of the synthesised waypoints, resolved in BloodFlowParticles.
-export const VIRTUAL_IDS = [
-  'heart_lv',
-  'heart_rv',
-  'heart_ra',
-  'heart_la',
-  'lung_r',
-  'lung_l',
-] as const;
+export const VIRTUAL_IDS = ['lung_r', 'lung_l'] as const;
 export type VirtualId = (typeof VIRTUAL_IDS)[number];
 
 const ox = (anchor: string): FlowWaypoint => ({ anchor, oxy: 1 });
 const de = (anchor: string): FlowWaypoint => ({ anchor, oxy: 0 });
-const oxV = (virtual: string): FlowWaypoint => ({ virtual, oxy: 1 });
 const deV = (virtual: string): FlowWaypoint => ({ virtual, oxy: 0 });
 
 export const FLOW_PATHS: FlowPath[] = [
@@ -87,7 +76,7 @@ export const FLOW_PATHS: FlowPath[] = [
     loop: 'systemic',
     particles: 24,
     waypoints: [
-      oxV('heart_lv'),
+      ox('left_ventricle'),
       ox('ascending_aorta'),
       ox('aortic_arch'),
       ox('thoracic_aorta'),
@@ -101,7 +90,7 @@ export const FLOW_PATHS: FlowPath[] = [
       de('common_iliac_vein_r'),
       de('inferior_vena_cava_abdominal_part'),
       de('inferior_vena_cava_thoracic_part'),
-      deV('heart_ra'),
+      de('right_atrium'),
     ],
   },
   // ── SYSTEMIC: left lower limb ────────────────────────────────────
@@ -111,7 +100,7 @@ export const FLOW_PATHS: FlowPath[] = [
     loop: 'systemic',
     particles: 24,
     waypoints: [
-      oxV('heart_lv'),
+      ox('left_ventricle'),
       ox('ascending_aorta'),
       ox('aortic_arch'),
       ox('thoracic_aorta'),
@@ -124,7 +113,7 @@ export const FLOW_PATHS: FlowPath[] = [
       de('common_iliac_vein_l'),
       de('inferior_vena_cava_abdominal_part'),
       de('inferior_vena_cava_thoracic_part'),
-      deV('heart_ra'),
+      de('right_atrium'),
     ],
   },
   // ── SYSTEMIC: right upper limb ───────────────────────────────────
@@ -134,7 +123,7 @@ export const FLOW_PATHS: FlowPath[] = [
     loop: 'systemic',
     particles: 20,
     waypoints: [
-      oxV('heart_lv'),
+      ox('left_ventricle'),
       ox('ascending_aorta'),
       ox('aortic_arch'),
       ox('right_subclavian_artery'),
@@ -147,7 +136,7 @@ export const FLOW_PATHS: FlowPath[] = [
       de('right_subclavian_vein'),
       de('right_brachiocephalic_vein'),
       de('superior_vena_cava'),
-      deV('heart_ra'),
+      de('right_atrium'),
     ],
   },
   // ── SYSTEMIC: left upper limb ────────────────────────────────────
@@ -157,7 +146,7 @@ export const FLOW_PATHS: FlowPath[] = [
     loop: 'systemic',
     particles: 20,
     waypoints: [
-      oxV('heart_lv'),
+      ox('left_ventricle'),
       ox('ascending_aorta'),
       ox('aortic_arch'),
       ox('left_subclavian_artery'),
@@ -170,7 +159,7 @@ export const FLOW_PATHS: FlowPath[] = [
       de('left_subclavian_vein'),
       de('left_brachiocephalic_vein'),
       de('superior_vena_cava'),
-      deV('heart_ra'),
+      de('right_atrium'),
     ],
   },
   // ── SYSTEMIC: head & neck, right ─────────────────────────────────
@@ -180,7 +169,7 @@ export const FLOW_PATHS: FlowPath[] = [
     loop: 'systemic',
     particles: 16,
     waypoints: [
-      oxV('heart_lv'),
+      ox('left_ventricle'),
       ox('ascending_aorta'),
       ox('aortic_arch'),
       ox('brachiocephalic_trunk'),
@@ -188,7 +177,7 @@ export const FLOW_PATHS: FlowPath[] = [
       de('internal_jugular_vein_r'),
       de('right_brachiocephalic_vein'),
       de('superior_vena_cava'),
-      deV('heart_ra'),
+      de('right_atrium'),
     ],
   },
   // ── SYSTEMIC: head & neck, left ──────────────────────────────────
@@ -198,14 +187,14 @@ export const FLOW_PATHS: FlowPath[] = [
     loop: 'systemic',
     particles: 16,
     waypoints: [
-      oxV('heart_lv'),
+      ox('left_ventricle'),
       ox('ascending_aorta'),
       ox('aortic_arch'),
       ox('left_common_carotid_artery'),
       de('internal_jugular_vein_l'),
       de('left_brachiocephalic_vein'),
       de('superior_vena_cava'),
-      deV('heart_ra'),
+      de('right_atrium'),
     ],
   },
   // ── PULMONARY: right lung (oxygenation INVERTED) ─────────────────
@@ -215,13 +204,14 @@ export const FLOW_PATHS: FlowPath[] = [
     loop: 'pulmonary',
     particles: 16,
     waypoints: [
-      deV('heart_rv'),
+      de('right_ventricle'),
       de('pulmonary_trunk'),
+      de('right_pulmonary_artery'),
       deV('lung_r'),
       // lung capillary bed — oxy flips 0 → 1 (O₂ picked up)
       ox('right_superior_pulmonary_vein'),
       ox('right_inferior_pulmonary_vein'),
-      oxV('heart_la'),
+      ox('left_atrium'),
     ],
   },
   // ── PULMONARY: left lung (oxygenation INVERTED) ──────────────────
@@ -231,12 +221,13 @@ export const FLOW_PATHS: FlowPath[] = [
     loop: 'pulmonary',
     particles: 16,
     waypoints: [
-      deV('heart_rv'),
+      de('right_ventricle'),
       de('pulmonary_trunk'),
+      de('left_pulmonary_artery'),
       deV('lung_l'),
       ox('left_superior_pulmonary_vein'),
       ox('left_inferior_pulmonary_vein'),
-      oxV('heart_la'),
+      ox('left_atrium'),
     ],
   },
 ];

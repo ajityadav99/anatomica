@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useReducer } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
@@ -12,6 +12,7 @@ import {
   BLOOD_CAPILLARY,
   type FlowPath,
 } from '@/data/bloodFlowPaths';
+import { createFlow } from '@/lib/bloodFlow';
 import { cardiacPhase, arterialSurge } from '@/lib/cardiacCycle';
 
 /**
@@ -28,11 +29,10 @@ import { cardiacPhase, arterialSurge } from '@/lib/cardiacCycle';
  * via curve.getPointAt(t). One draw call for the whole circulation.
  *
  * Refinements (Phase 17b):
- *   • VARIABLE PHYSIOLOGICAL SPEED — each particle integrates its own t with a
- *     velocity that is fast in the arteries, dips sharply through the capillary
- *     bed, and is moderate in the veins. Because slow zones advance t less per
- *     frame, particles naturally BUNCH UP at the capillaries — exactly what
- *     real blood does as it slows for gas exchange.
+ *   • VARIABLE PHYSIOLOGICAL SPEED — particles move fast in the arteries, slow
+ *     down sharply in the capillary bed, and go at a moderate speed in the
+ *     veins, so they come closer together at the capillaries — exactly what
+ *     real blood does as it slows for gas exchange. See src/lib/bloodFlow.ts.
  *   • CAPILLARY TRANSITION ZONES — a small static cluster of violet beads sits
  *     at each path's oxy-flip point, so the gas-exchange site reads as a place,
  *     not just a colour change. They share the same InstancedMesh.
@@ -40,8 +40,7 @@ import { cardiacPhase, arterialSurge } from '@/lib/cardiacCycle';
  * Anchoring: control points come from /models/circulatory/bloodflow-anchors.json
  * (real vessel-mesh centroids, metres, GLB-local frame). Rendering inside the
  * shared AT_SCALE/AT_ROTATION/AT_POSITION group lands the traces on the real
- * arteries/veins. A handful of waypoints are synthesised (heart chambers share
- * one geometry; the pulmonary arteries share one geometry; there is no lung
+ * arteries/veins. The two lung waypoints are synthesised (there is no lung
  * mesh) — see buildVirtualPoints below.
  */
 
@@ -49,9 +48,6 @@ const ANCHORS_URL = '/models/circulatory/bloodflow-anchors.json';
 
 // Bead radius in GLB metres (×100 by AT_SCALE → cm on screen).
 const PARTICLE_RADIUS = 0.0045;
-// Base linear speed along a curve, in metres / second of arc length. The
-// per-region multiplier below scales this. Tuned so blood visibly streams.
-const BASE_SPEED = 0.2;
 // Capillary cluster tuning.
 const CAP_BEADS = 11; // static violet beads per capillary bed
 const CAP_JITTER = 0.013; // metres — spread of the cluster around the flip point
@@ -96,21 +92,15 @@ type Particle =
 
 // ─── VIRTUAL WAYPOINTS ──────────────────────────────────────────────
 // Synthesised from real anchors + offsets (metres, patient-left = +X, Y up,
-// +Z anterior). The heart chambers all share one centroid in the source GLB,
-// so we fan the four flow termini out around it; the lung capillary beds sit
-// lateral to the pulmonary trunk since there is no lung mesh here.
+// +Z anterior). The lung capillary beds sit lateral to the pulmonary trunk
+// since there is no lung mesh here.
 function buildVirtualPoints(a: AnchorMap): Record<string, THREE.Vector3> {
   const v = (s: string) =>
     a[s] ? new THREE.Vector3(a[s][0], a[s][1], a[s][2]) : null;
-  const heart = v('left_ventricle') ?? new THREE.Vector3(-0.015, 1.298, 0.023);
   const trunk = v('pulmonary_trunk') ?? new THREE.Vector3(0.029, 1.337, 0.04);
   const off = (base: THREE.Vector3, dx: number, dy: number, dz: number) =>
     base.clone().add(new THREE.Vector3(dx, dy, dz));
   return {
-    heart_lv: off(heart, 0.012, -0.014, 0.016),
-    heart_rv: off(heart, -0.006, -0.014, 0.022),
-    heart_ra: off(heart, -0.02, 0.012, 0.01),
-    heart_la: off(heart, 0.018, 0.01, -0.016),
     lung_r: off(trunk, -0.105, 0.02, -0.03),
     lung_l: off(trunk, 0.075, 0.02, -0.03),
   };
@@ -175,19 +165,6 @@ function oxyAt(oxys: number[], t: number): number {
   return oxys[i] * (1 - frac) + oxys[i + 1] * frac;
 }
 
-// Velocity multiplier at fraction t: fast in arteries (before the capillary),
-// a smooth deep dip through the capillary bed, moderate in the veins (after).
-// Continuous (both sides reach `min` at tCap), so there is no visible snap.
-function speedMul(t: number, tCap: number): number {
-  const band = 0.16;
-  const min = 0.28;
-  const dt = t - tCap;
-  const base = dt < 0 ? 1.8 : 1.05; // arterial fast vs venous moderate
-  const a = Math.min(Math.abs(dt) / band, 1);
-  const s = a * a * (3 - 2 * a); // smoothstep 0→1 out of the dip
-  return min + (base - min) * s;
-}
-
 // Tiny seeded RNG so the capillary clusters are stable across re-renders.
 function mulberry32(seed: number) {
   let a = seed >>> 0;
@@ -214,17 +191,14 @@ export default function BloodFlowParticles() {
   const bloodFlowEnabled = useAnatomyStore((s) => s.bloodFlowEnabled);
   const heartbeatEnabled = useAnatomyStore((s) => s.heartbeatEnabled);
   const bloodFlowSpeed = useAnatomyStore((s) => s.bloodFlowSpeed);
-  const anchorsRef = useRef<AnchorMap | null>(null);
-  const [version, bumpVersion] = useReducer((x: number) => x + 1, 0);
+  const [anchors, setAnchors] = useState<AnchorMap | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     fetch(ANCHORS_URL)
       .then((r) => r.json())
       .then((json) => {
-        if (cancelled) return;
-        anchorsRef.current = (json.anchors ?? {}) as AnchorMap;
-        bumpVersion();
+        if (!cancelled) setAnchors((json.anchors ?? {}) as AnchorMap);
       })
       .catch((err) => {
         // eslint-disable-next-line no-console
@@ -236,30 +210,21 @@ export default function BloodFlowParticles() {
   }, []);
 
   const prepared = useMemo<PreparedPath[]>(() => {
-    const anchors = anchorsRef.current;
     if (!anchors) return [];
     const virtual = buildVirtualPoints(anchors);
     return FLOW_PATHS.map((p) => preparePath(p, anchors, virtual)).filter(
       (p): p is PreparedPath => p !== null,
     );
-    // `version` flips from 0→1 exactly when anchorsRef is populated.
-  }, [version]);
+  }, [anchors]);
 
-  // Flat particle list: flowing cells first (their live t lives in tArr,
-  // index-aligned), then static capillary-cluster beads.
-  const { particles, tArr } = useMemo(() => {
+  // Flat particle list: flowing cells first (how far they have come is in
+  // flow.places, index-aligned), then static capillary-cluster beads.
+  const { particles, flow } = useMemo(() => {
     const out: Particle[] = [];
     prepared.forEach((pp, pathIndex) => {
       for (let i = 0; i < pp.particles; i++) {
         out.push({ kind: 'flow', pathIndex });
       }
-    });
-    const flowCount = out.length;
-    const t = new Float32Array(flowCount);
-    // Seed flow particles evenly spaced along each path.
-    let k = 0;
-    prepared.forEach((pp) => {
-      for (let i = 0; i < pp.particles; i++) t[k++] = i / pp.particles;
     });
     // Capillary clusters.
     prepared.forEach((pp, pathIndex) => {
@@ -282,7 +247,7 @@ export default function BloodFlowParticles() {
         });
       }
     });
-    return { particles: out, tArr: t };
+    return { particles: out, flow: createFlow(prepared) };
   }, [prepared]);
 
   const geometry = useMemo(
@@ -290,7 +255,8 @@ export default function BloodFlowParticles() {
     [],
   );
   const material = useMemo(
-    () => new THREE.MeshBasicMaterial({ toneMapped: false }),
+    // With both sides drawn, a dot that the cross-section goes through still looks full.
+    () => new THREE.MeshBasicMaterial({ toneMapped: false, side: THREE.DoubleSide }),
     [],
   );
 
@@ -335,31 +301,19 @@ export default function BloodFlowParticles() {
     // arterial surge coincides with the visible systolic squeeze.
     const phase = cardiacPhase(Date.now() * 0.001);
     const surge = heartbeatEnabled ? arterialSurge(phase) : 1;
+    flow.step(dt * bloodFlowSpeed, surge);
 
     // Depth-fog reference: view-space Z of the body centre, recomputed each
     // frame so fog tracks the orbiting camera. Beads behind this plane dim.
     const camMatInv = state.camera.matrixWorldInverse;
     const refZ = centerVec.set(0, 0, 0).applyMatrix4(camMatInv).z;
 
-    let flowIdx = 0;
-
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
       if (p.kind === 'flow') {
         const pp = prepared[p.pathIndex];
-        if (!pp) {
-          flowIdx++;
-          continue;
-        }
-        let t = tArr[flowIdx];
-        // Arterial side (before the capillary flip) pulses with the heartbeat;
-        // venous side stays steady — the pulse damps out at the capillaries.
-        const pulse = t < pp.tCap ? surge : 1;
-        const v = BASE_SPEED * bloodFlowSpeed * speedMul(t, pp.tCap) * pulse;
-        t = (t + (v / pp.length) * dt) % 1;
-        tArr[flowIdx] = t;
-        flowIdx++;
-
+        if (!pp) continue;
+        const t = flow.places[i];
         pp.curve.getPointAt(t, tmpPos);
         dummy.position.copy(tmpPos);
         dummy.scale.setScalar(caliberScale(t, pp.tCap));

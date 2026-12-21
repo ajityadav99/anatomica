@@ -161,8 +161,8 @@ const RING = 24;
 
 /**
  * Leaves out meshes that show the same shape in the same place as another one.
- * The model has that in some places, such as the chambers of the heart. One on
- * top of the other, they would glow much more than the rest.
+ * The pancreatic duct, for one, stands in two groups of its model. One on top of
+ * the other, they would glow much more than the rest.
  */
 function withoutDoubles(meshes: THREE.Mesh[]): THREE.Mesh[] {
   const shapes: THREE.Mesh[] = [];

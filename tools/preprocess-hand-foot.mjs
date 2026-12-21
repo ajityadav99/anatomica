@@ -212,6 +212,15 @@ async function buildRegionDoc({ sourceGroupName, outGroupName, regionLabel }) {
   // world matrix signature, so meshes shared by .r/.l aren't accidentally
   // de-duplicated (their world matrices differ → different baked geometry).
   const sourceMeshCache = new Map();
+  // The shapes are numbered because the source leaves them unnamed: going by
+  // name mixes parts up.
+  const sourcePrimIds = new WeakMap();
+  let nextPrimId = 0;
+  const getSourcePrimId = (prim) => {
+    let id = sourcePrimIds.get(prim);
+    if (id === undefined) { id = ++nextPrimId; sourcePrimIds.set(prim, id); }
+    return id;
+  };
 
   for (const { node, ancestorsBelowRoot } of leaves) {
     const sourceMesh = node.getMesh();
@@ -227,7 +236,7 @@ async function buildRegionDoc({ sourceGroupName, outGroupName, regionLabel }) {
       ...ancestorsBelowRoot,
     ]);
 
-    const cacheKey = `${sourceMesh.listPrimitives()[0].getAttribute('POSITION').getName()}|${[...worldMatrix].map((x) => x.toFixed(4)).join(',')}`;
+    const cacheKey = `p${getSourcePrimId(sourceMesh.listPrimitives()[0])}|${[...worldMatrix].map((x) => x.toFixed(4)).join(',')}`;
     let bakedMesh = sourceMeshCache.get(cacheKey);
     if (!bakedMesh) {
       bakedMesh = outDoc.createMesh(node.getName() ? `${node.getName()}.mesh` : '');

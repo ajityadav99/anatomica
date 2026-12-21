@@ -22,9 +22,8 @@ at y ≈ 0.923 m (the same world frame as Z-Anatomy's `MuscularSystem100.fbx`
 already used for head/neck/hand/foot muscles in this project). For
 Anatomica we:
 
-1. Converted the FBX to glTF with
-   [facebookincubator/FBX2glTF](https://github.com/facebookincubator/FBX2glTF)
-   v0.9.7.
+1. Converted the FBX to glTF with `tools/fbx-to-glb.mjs`, which reads it with
+   the FBX loader of [three.js](https://threejs.org/).
 2. Loaded the resulting GLB with
    [glTF-Transform](https://gltf-transform.dev/) and walked the scene
    graph, splitting the catalogue into three regional GLBs:
@@ -44,7 +43,7 @@ Anatomica we:
 5. Re-encoded with DRACO mesh compression and pruned unreferenced
    resources before exporting each regional GLB.
 
-The splitting pipeline lives in
+The pipeline lives in `tools/fbx-to-glb.mjs` and
 `tools/preprocess-cardiovascular.mjs`.
 
 ## Inventory

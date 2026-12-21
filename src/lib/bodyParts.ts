@@ -67,6 +67,16 @@ function isHollow({ userData }: THREE.Object3D): boolean {
   return [respiratoryKind, digestiveKind, digestiveId, urinaryKind].some((label) => HOLLOW.has(label));
 }
 
+const HEART_CHAMBERS = new Set(['right_atrium', 'right_ventricle', 'left_atrium', 'left_ventricle']);
+
+/** The heart's chambers share their walls: where two touch, neither has an outer side. */
+export const isHeartChamber = ({ meshes }: BodyPart): boolean =>
+  HEART_CHAMBERS.has(meshes[0]?.userData.vesselId);
+
+/** The rest of that system is vessels: tubes that are open at their ends. */
+export const isVessel = (part: BodyPart): boolean =>
+  part.system === 'cardiovascular' && !isHeartChamber(part);
+
 const boneRegions = new Map(ALL_BONES.map((bone) => [bone.id, bone.region]));
 
 /** A mesh that draws (a piece of) a part, and not dots or an outline. */

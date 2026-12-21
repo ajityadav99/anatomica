@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { withLids } from './tubeLids';
 
 /**
  * ANATOMICA — cutting meshes with a flat plane
@@ -65,10 +66,11 @@ function hasMoved(index: MeshIndex, elements: ArrayLike<number>): boolean {
   return false;
 }
 
-function getIndex(mesh: THREE.Mesh, axis: Axis): MeshIndex | null {
+function getIndex(mesh: THREE.Mesh, axis: Axis, lids: boolean): MeshIndex | null {
   const elements = mesh.matrixWorld.elements;
+  const triangles = lids ? withLids(mesh.geometry) : (mesh.geometry.index?.array ?? null);
   const cached = indexCache.get(mesh);
-  if (cached && cached.axis === axis && !hasMoved(cached, elements)) return cached;
+  if (cached?.axis === axis && cached.triangles === triangles && !hasMoved(cached, elements)) return cached;
 
   const position = mesh.geometry.getAttribute('position');
   if (!position) return null;
@@ -87,7 +89,6 @@ function getIndex(mesh: THREE.Mesh, axis: Axis): MeshIndex | null {
     if (h > max) max = h;
   }
 
-  const triangles = mesh.geometry.index ? mesh.geometry.index.array : null;
   const triangleCount = Math.floor((triangles ? triangles.length : vertexCount) / 3);
   const slabs = Math.max(1, Math.min(256, Math.round(Math.sqrt(triangleCount))));
   const scale = slabs / Math.max(max - min, 1e-6);
@@ -145,9 +146,9 @@ function reaches(mesh: THREE.Mesh, axis: Axis, at: number): boolean {
 // ─── CUTTING ────────────────────────────────────────────────────────
 
 /** Adds the edges where the plane cuts one mesh: u0, v0, u1, v1 for each. */
-function cutMesh(mesh: THREE.Mesh, axis: Axis, at: number, edges: number[]): void {
+export function cutMesh(mesh: THREE.Mesh, axis: Axis, at: number, edges: number[], lids = false): void {
   if (!reaches(mesh, axis, at)) return;
-  const index = getIndex(mesh, axis);
+  const index = getIndex(mesh, axis, lids);
   if (!index || at < index.min || at > index.max) return;
 
   const { heights, triangles, min, max, slabs, slabStart, slabTriangles } = index;
@@ -209,8 +210,9 @@ function cutMesh(mesh: THREE.Mesh, axis: Axis, at: number, edges: number[]): voi
 
 // ─── LINKING EDGES INTO OUTLINES ────────────────────────────────────
 
-const LINK_CM = 5e-4; // edge ends this close are the same point
-const BRIDGE_CM = 0.3; // gap between two pieces of one part that we close
+const LINK_CM = 1e-3; // edge ends this close are the same point
+const CELL_CM = 1e-2; // squares of the grid in which they are looked up
+const BRIDGE_CM = 0.3; // gap that even a very short piece may close
 const MIN_AREA_CM2 = 2e-3; // specks smaller than this are dropped
 
 // Scratch tables, grown when needed.
@@ -227,28 +229,42 @@ function linkEdges(edges: number[]): Outline[] {
   if (head.length < size) head = new Int32Array(size);
   if (next.length < count * 2) next = new Int32Array(count * 4);
   head.fill(-1, 0, size);
-  const cell = (u: number, v: number) => {
-    const a = Math.round(u / LINK_CM);
-    const b = Math.round(v / LINK_CM);
-    return (Math.imul(a, 73856093) ^ Math.imul(b, 19349663)) & (size - 1);
-  };
+  const cell = (a: number, b: number) => (Math.imul(a, 73856093) ^ Math.imul(b, 19349663)) & (size - 1);
   for (let end = 0; end < count * 2; end++) {
-    const k = cell(edges[end * 2], edges[end * 2 + 1]);
+    const k = cell(Math.floor(edges[end * 2] / CELL_CM), Math.floor(edges[end * 2 + 1] / CELL_CM));
     next[end] = head[k];
     head[k] = end;
   }
 
   const used = new Uint8Array(count);
-  /** An unused edge end at this point, preferring one that runs the same way. */
+  /**
+   * The nearest unused edge end at this point. One that runs the other way only
+   * counts when there is nothing else: that piece of the model is inside out.
+   */
   const findEnd = (u: number, v: number, wanted: 0 | 1) => {
+    let pick = -1;
+    let best = LINK_CM;
     let other = -1;
-    for (let end = head[cell(u, v)]; end !== -1; end = next[end]) {
-      if (used[end >> 1]) continue;
-      if (Math.abs(edges[end * 2] - u) > LINK_CM || Math.abs(edges[end * 2 + 1] - v) > LINK_CM) continue;
-      if ((end & 1) === wanted) return end;
-      other = end;
+    // The point can lie at the side of its square, so look across the line too.
+    const lastA = Math.floor((u + LINK_CM) / CELL_CM);
+    const lastB = Math.floor((v + LINK_CM) / CELL_CM);
+    for (let a = Math.floor((u - LINK_CM) / CELL_CM); a <= lastA; a++) {
+      for (let b = Math.floor((v - LINK_CM) / CELL_CM); b <= lastB; b++) {
+        for (let end = head[cell(a, b)]; end !== -1; end = next[end]) {
+          if (used[end >> 1]) continue;
+          const gap = Math.max(Math.abs(edges[end * 2] - u), Math.abs(edges[end * 2 + 1] - v));
+          if (gap > best) continue;
+          if ((end & 1) !== wanted) {
+            other = end;
+            continue;
+          }
+          if (gap === 0) return end;
+          best = gap;
+          pick = end;
+        }
+      }
     }
-    return other;
+    return pick === -1 ? other : pick;
   };
 
   /** Follows edges away from (u, v). Returns how many ran the expected way, net. */
@@ -267,12 +283,13 @@ function linkEdges(edges: number[]): Outline[] {
     }
   };
 
-  interface Chain {
-    points: number[];
-    agree: number;
-  }
-  const done: Chain[] = [];
-  let open: Chain[] = [];
+  const outlines: Outline[] = [];
+  const keep = (outline: Outline) => {
+    const size = outline.closed ? Math.abs(outline.area) / MIN_AREA_CM2 : outline.length / 0.3;
+    if (size >= 1) outlines.push(outline);
+  };
+  // Lines that don't come back to their start.
+  const walls: Outline[] = [];
   for (let i = 0; i < count; i++) {
     if (used[i]) continue;
     used[i] = 1;
@@ -283,7 +300,7 @@ function linkEdges(edges: number[]): Outline[] {
       Math.abs(ahead[0] - ahead[n - 2]) <= LINK_CM && Math.abs(ahead[1] - ahead[n - 1]) <= LINK_CM;
     if (meets && n > 6) {
       ahead.length = n - 2;
-      done.push({ points: ahead, agree });
+      keep(measure(ahead, true, agree));
       continue;
     }
     const behind: number[] = [];
@@ -291,86 +308,102 @@ function linkEdges(edges: number[]): Outline[] {
     const points: number[] = [];
     for (let k = behind.length - 2; k >= 0; k -= 2) points.push(behind[k], behind[k + 1]);
     for (const value of ahead) points.push(value);
-    open.push({ points, agree });
+    walls.push(measure(points, false, agree));
   }
 
-  const outlines: Outline[] = [];
-  const keep = (outline: Outline) => {
-    const size = outline.closed ? Math.abs(outline.area) / MIN_AREA_CM2 : outline.length / 0.3;
-    if (size >= 1) outlines.push(outline);
-  };
-  for (const chain of done) keep(measure(chain.points, true, chain.agree));
-
-  // A part made of several pieces can leave hairline gaps where they meet, so
-  // join loose ends that nearly touch.
-  const loose: Outline[] = [];
-  while (open.length > 0) {
-    let { points, agree } = open[open.length - 1];
-    open.length -= 1;
-    for (;;) {
-      const eu = points[points.length - 2];
-      const ev = points[points.length - 1];
-      let best = Math.min(BRIDGE_CM, Math.hypot(eu - points[0], ev - points[1]));
-      let pick = -1;
-      let reversed = false;
-      for (let k = 0; k < open.length; k++) {
-        const p = open[k].points;
-        const toStart = Math.hypot(eu - p[0], ev - p[1]);
-        const toEnd = Math.hypot(eu - p[p.length - 2], ev - p[p.length - 1]);
-        if (toStart < best) {
-          best = toStart;
-          pick = k;
-          reversed = false;
-        }
-        if (toEnd < best) {
-          best = toEnd;
-          pick = k;
-          reversed = true;
-        }
-      }
-      if (pick === -1) break;
-      const other = open[pick];
-      open = open.filter((_, k) => k !== pick);
-      points = points.concat(reversed ? reversePoints(other.points) : other.points);
-      agree += reversed ? -other.agree : other.agree;
-    }
-    const outline = measure(points, false, agree);
-    outline.closed = gapBetween(outline, outline) < 0.25 * outline.length;
-    if (outline.closed) keep(outline);
-    else loose.push(outline);
+  // They end at an opening: an open tube cut lengthwise leaves two separate walls,
+  // and a heart chamber cut through its valve an outside and an inside. The solid is
+  // on the left of each, so the end of one faces the start of another, or its own.
+  // Go round from wall to wall to close the shape, and take the shortest gaps first,
+  // so that no line is led across an opening.
+  const gaps: { from: number; to: number; gap: number }[] = [];
+  walls.forEach((wall, from) => {
+    walls.forEach((other, to) => {
+      const gap = gapBetween(wall, other);
+      const most = Math.max(BRIDGE_CM, Math.min(wall.length, other.length));
+      if (from === to || gap <= most) gaps.push({ from, to, gap });
+    });
+  });
+  gaps.sort((a, b) => a.gap - b.gap);
+  const follower = new Map<number, number>();
+  const led = new Set<number>();
+  for (const { from, to } of gaps) {
+    if (follower.has(from) || led.has(to)) continue;
+    follower.set(from, to);
+    led.add(to);
   }
 
-  // A large vessel is a tube with open ends, so cutting it lengthwise leaves two
-  // separate walls. The solid is on the left of both, so the end of one faces
-  // the start of the other: go round from wall to wall to close the shape. A thin
-  // sheet has ends that are almost its whole length apart, and stays a line.
-  while (loose.length > 0) {
-    const walls = [loose.pop()!];
-    let loop = walls[0];
-    let gaps = 0;
-    for (;;) {
-      let best = gapBetween(loop, loop);
-      let pick: Outline | null = null;
-      for (const other of loose) {
-        const gap = gapBetween(loop, other);
-        if (gap >= best || gap > Math.min(loop.length, other.length)) continue;
-        if (measure([...loop.points, ...other.points], false, 1).area <= 0) continue;
-        best = gap;
-        pick = other;
-      }
-      if (!pick) {
-        loop.closed = loop.area > 0 && gaps + best < 0.6 * loop.length;
-        break;
-      }
-      gaps += best;
-      walls.push(pick);
-      loose.splice(loose.indexOf(pick), 1);
-      loop = measure([...loop.points, ...pick.points], false, 1);
+  // Begin with the walls that no other leads to.
+  const order = walls.map((_, i) => i).sort((a, b) => Number(led.has(a)) - Number(led.has(b)));
+  const placed = new Set<number>();
+  for (const first of order) {
+    const round: Outline[] = [];
+    for (let i: number | undefined = first; i !== undefined && !placed.has(i); i = follower.get(i)) {
+      placed.add(i);
+      round.push(walls[i]);
     }
-    if (loop.closed) keep(loop);
-    else walls.forEach(keep);
+    if (round.length === 0) continue;
+    const loop = measure(round.flatMap((wall) => wall.points), false, 1);
+    const open = round.reduce((sum, wall, i) => sum + gapBetween(wall, round[(i + 1) % round.length]), 0);
+    // A thin sheet has ends that are almost its whole length apart, and stays a line.
+    loop.closed = open < (loop.area > 0 ? 0.6 : 0.25) * loop.length;
+    if (loop.closed) uncross(loop).forEach(keep);
+    else round.forEach(keep);
   }
   return outlines;
+}
+
+/**
+ * Where two pieces of a part overlap, the line round both crosses itself, and a
+ * shape like that can't be filled. Cuts it into loops that don't.
+ */
+function uncross(outline: Outline): Outline[] {
+  const loops: Outline[] = [];
+  const todo = [{ p: outline.points, from: 0 }];
+  for (let next = todo.pop(); next; next = todo.pop()) {
+    const { p, from } = next;
+    const crossing = findCrossing(p, from);
+    if (crossing) {
+      const { first, second, u, v } = crossing;
+      todo.push({ p: [u, v, ...p.slice(first + 2, second + 2)], from: 0 });
+      todo.push({ p: [...p.slice(0, first + 2), u, v, ...p.slice(second + 2)], from: first });
+    } else {
+      loops.push(measure(p, true, 1));
+    }
+  }
+  return loops;
+}
+
+/** The first place where a ring of points crosses itself, looking from one of its edges on. */
+function findCrossing(p: number[], from: number) {
+  const n = p.length;
+  for (let first = from; first < n - 4; first += 2) {
+    const au = p[first];
+    const av = p[first + 1];
+    const bu = p[first + 2];
+    const bv = p[first + 3];
+    const minU = Math.min(au, bu);
+    const maxU = Math.max(au, bu);
+    const minV = Math.min(av, bv);
+    const maxV = Math.max(av, bv);
+    // The last edge, back to the start, touches the first one.
+    for (let second = first + 4; second < (first === 0 ? n - 2 : n); second += 2) {
+      const cu = p[second];
+      const cv = p[second + 1];
+      const du = p[second + 2 < n ? second + 2 : 0];
+      const dv = p[second + 2 < n ? second + 3 : 1];
+      if (cu > maxU ? du > maxU : cu < minU && du < minU) continue;
+      if (cv > maxV ? dv > maxV : cv < minV && dv < minV) continue;
+      const sideC = (bu - au) * (cv - av) - (bv - av) * (cu - au);
+      const sideD = (bu - au) * (dv - av) - (bv - av) * (du - au);
+      const sideA = (du - cu) * (av - cv) - (dv - cv) * (au - cu);
+      const sideB = (du - cu) * (bv - cv) - (dv - cv) * (bu - cu);
+      if (sideC * sideD >= 0 || sideA * sideB >= 0) continue;
+      const share = sideA / (sideA - sideB);
+      return { first, second, u: au + (bu - au) * share, v: av + (bv - av) * share };
+    }
+  }
+  return null;
 }
 
 /** Distance from the end of one outline to the start of another, or of itself. */
@@ -408,10 +441,13 @@ function measure(points: number[], closed: boolean, agree: number): Outline {
   return { points: p, closed, area: area / 2, length, minU, minV, maxU, maxV };
 }
 
-/** Outlines where the plane cuts one body part, which may be several meshes. */
-export function cutPart(meshes: THREE.Mesh[], axis: Axis, at: number): Outline[] {
+/**
+ * Outlines where the plane cuts one body part, which may be several meshes. With
+ * `lids`, the open ends of a tube are closed first.
+ */
+export function cutPart(meshes: THREE.Mesh[], axis: Axis, at: number, lids = false): Outline[] {
   const edges: number[] = [];
-  for (const mesh of meshes) cutMesh(mesh, axis, at, edges);
+  for (const mesh of meshes) cutMesh(mesh, axis, at, edges, lids);
   return linkEdges(edges);
 }
 
@@ -431,6 +467,20 @@ export function isInside(outline: Outline, u: number, v: number): boolean {
   return inside;
 }
 
+/**
+ * True when an outline lies inside another one. Lines that end at an opening are
+ * closed straight across it, so near there a single point can be on either side.
+ */
+function isWithin(inner: Outline, outer: Outline): boolean {
+  const p = inner.points;
+  const check = (share: number) => {
+    const i = Math.floor((p.length / 2) * share) * 2;
+    return isInside(outer, p[i], p[i + 1]);
+  };
+  const early = check(0.25);
+  return early === check(0.75) ? early : check(0.5);
+}
+
 /** The same outline, run the way its role needs: outer edges positive, holes negative. */
 function facing(outline: Outline, positive: boolean): Outline {
   if (outline.area > 0 === positive) return outline;
@@ -446,11 +496,9 @@ export function findSolids(outlines: Outline[]): Solid[] {
   // For every outline: the solid it belongs to, and whether it is a hole in it.
   const placed: { outline: Outline; solid: Solid; hole: boolean }[] = [];
   for (const outline of closed) {
-    const u = outline.points[0];
-    const v = outline.points[1];
     let parent: (typeof placed)[number] | null = null;
     for (let i = placed.length - 1; i >= 0; i--) {
-      if (isInside(placed[i].outline, u, v)) {
+      if (isWithin(outline, placed[i].outline)) {
         parent = placed[i];
         break;
       }

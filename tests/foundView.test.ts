@@ -283,7 +283,7 @@ test('nothing is marked any more once there is nothing to show', () => {
 });
 
 test('the same shape twice in the same place glows only once', () => {
-  // The model has one and the same shape for all four chambers of the heart.
+  // The model of the pancreas has its duct twice, in two groups.
   const one = mesh();
   one.position.x = 3;
   const again = new THREE.Mesh(one.geometry);

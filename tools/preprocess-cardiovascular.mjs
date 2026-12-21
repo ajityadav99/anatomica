@@ -1,6 +1,6 @@
 // Extract heart / arteries / veins subtrees from Z-Anatomy's
 // CardioVascular41.fbx (converted to tools/.cache/cardiovascular.glb via
-// FBX2glTF v0.9.7), bake their world transforms into vertex positions and
+// tools/fbx-to-glb.mjs), bake their world transforms into vertex positions and
 // normals, group-rename to the "X - heart" / "X - arteries" / "X - veins"
 // convention used by Anatomica's classifier (DASH_GROUP_RE in
 // MuscularSystem.tsx already supports arteries/veins), and emit Draco-
@@ -16,8 +16,8 @@
 //      the classifier picks up the right "type" from the dash suffix.
 //
 // Inputs:
-//   - tools/.cache/cardiovascular.glb  (FBX2glTF -i CardioVascular41.fbx
-//                                        -o cardiovascular --binary)
+//   - tools/.cache/cardiovascular.glb  (node tools/fbx-to-glb.mjs
+//                                        CardioVascular41.fbx <this file>)
 //
 // Outputs:
 //   - public/models/circulatory/heart.glb     (chambers, valves, papillaries,
@@ -44,8 +44,8 @@ mkdirSync(OUT_DIR, { recursive: true });
 
 if (!existsSync(INPUT)) {
   console.error(`Missing source: ${INPUT}`);
-  console.error('Run FBX2glTF on Z-Anatomy CardioVascular41.fbx first:');
-  console.error('  FBX2glTF -i CardioVascular41.fbx -o tools/.cache/cardiovascular --binary');
+  console.error('Convert Z-Anatomy CardioVascular41.fbx first:');
+  console.error('  node tools/fbx-to-glb.mjs CardioVascular41.fbx tools/.cache/cardiovascular.glb');
   process.exit(1);
 }
 
@@ -81,13 +81,14 @@ function transformNormals(normals, matrix) {
   if (!mat4.invert(inv, matrix)) return new Float32Array(normals);
   const it = mat4.create();
   mat4.transpose(it, inv);
+  // Directions have no place, so drop the shift. The transpose moved it to these
+  // three numbers; left in, it turns some normals around.
+  it[3] = 0; it[7] = 0; it[11] = 0;
   const out = new Float32Array(normals.length);
   const v = vec3.create();
   for (let i = 0; i < normals.length; i += 3) {
     vec3.set(v, normals[i], normals[i + 1], normals[i + 2]);
-    const dir = mat4.clone(it);
-    dir[12] = 0; dir[13] = 0; dir[14] = 0;
-    vec3.transformMat4(v, v, dir);
+    vec3.transformMat4(v, v, it);
     vec3.normalize(v, v);
     out[i] = v[0]; out[i + 1] = v[1]; out[i + 2] = v[2];
   }
@@ -150,7 +151,16 @@ async function buildRegionDoc({ sourceGroupNames, subgroupNames, classifierType,
   const outScene = outDoc.createScene(`Anatomica ${regionLabel}`);
   outDoc.getRoot().setDefaultScene(outScene);
 
+  // Parts that share a source shape share a baked one. The shapes are numbered
+  // because the source leaves them unnamed: going by name mixes parts up.
   const meshCache = new Map();
+  const sourcePrimIds = new WeakMap();
+  let nextPrimId = 0;
+  const getSourcePrimId = (prim) => {
+    let id = sourcePrimIds.get(prim);
+    if (id === undefined) { id = ++nextPrimId; sourcePrimIds.set(prim, id); }
+    return id;
+  };
   let totalLeaves = 0;
   const bb = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity, minZ: Infinity, maxZ: -Infinity };
 
@@ -190,7 +200,7 @@ async function buildRegionDoc({ sourceGroupNames, subgroupNames, classifierType,
       ]);
 
       const prim0 = sourceMesh.listPrimitives()[0];
-      const cacheKey = `${prim0.getAttribute('POSITION').getName()}|${[...worldMatrix].map((x) => x.toFixed(4)).join(',')}`;
+      const cacheKey = `p${getSourcePrimId(prim0)}|${[...worldMatrix].map((x) => x.toFixed(4)).join(',')}`;
       let bakedMesh = meshCache.get(cacheKey);
       if (!bakedMesh) {
         bakedMesh = outDoc.createMesh(node.getName() ? `${node.getName()}.mesh` : '');

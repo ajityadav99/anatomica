@@ -89,12 +89,14 @@ function transformNormals(normals, matrix) {
   const inv = mat4.create();
   if (!mat4.invert(inv, matrix)) return new Float32Array(normals);
   const it = mat4.create(); mat4.transpose(it, inv);
+  // Directions have no place, so drop the shift. The transpose moved it to these
+  // three numbers; left in, it turns some normals around.
+  it[3] = 0; it[7] = 0; it[11] = 0;
   const out = new Float32Array(normals.length);
   const v = vec3.create();
   for (let i = 0; i < normals.length; i += 3) {
     vec3.set(v, normals[i], normals[i + 1], normals[i + 2]);
-    const dir = mat4.clone(it); dir[12] = 0; dir[13] = 0; dir[14] = 0;
-    vec3.transformMat4(v, v, dir);
+    vec3.transformMat4(v, v, it);
     vec3.normalize(v, v);
     out[i] = v[0]; out[i + 1] = v[1]; out[i + 2] = v[2];
   }
@@ -178,7 +180,16 @@ async function buildRegionDoc(groupDefs, classifierType, regionLabel) {
   const outScene = outDoc.createScene(`Anatomica ${regionLabel}`);
   outDoc.getRoot().setDefaultScene(outScene);
 
+  // Parts that share a source shape share a baked one. The shapes are numbered
+  // because the source leaves them unnamed: going by name mixes parts up.
   const meshCache = new Map();
+  const sourcePrimIds = new WeakMap();
+  let nextPrimId = 0;
+  const getSourcePrimId = (prim) => {
+    let id = sourcePrimIds.get(prim);
+    if (id === undefined) { id = ++nextPrimId; sourcePrimIds.set(prim, id); }
+    return id;
+  };
   let totalLeaves = 0;
   const bb = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity, minZ: Infinity, maxZ: -Infinity };
 
@@ -214,7 +225,7 @@ async function buildRegionDoc(groupDefs, classifierType, regionLabel) {
 
       const prim0 = sourceMesh.listPrimitives()[0];
       const cacheKey = prim0
-        ? `${prim0.getAttribute('POSITION')?.getName() ?? ''}|${[...worldMatrix].map((x) => x.toFixed(4)).join(',')}`
+        ? `p${getSourcePrimId(prim0)}|${[...worldMatrix].map((x) => x.toFixed(4)).join(',')}`
         : Math.random().toString();
 
       let bakedMesh = meshCache.get(cacheKey);

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BodyPartList, skinAndParticles, type BodyPart } from './bodyParts';
+import { BodyPartList, isHeartChamber, isVessel, skinAndParticles, type BodyPart } from './bodyParts';
 import { createCutFaceMaterial, TISSUE_CODES } from './cutFaceMaterial';
 import { CUT_PLANES, cutPosition, type CutPlane } from './cutPlanes';
 import {
@@ -15,6 +15,7 @@ import {
   type Outline,
   type Solid,
 } from './meshSection';
+import { splitAtBorders, WallOwners } from './sharedWalls';
 
 /**
  * ANATOMICA — the cross-section itself
@@ -34,16 +35,17 @@ export interface CutSettings {
 
 /** One painted area of the cut, or (without a solid) a line that doesn't close. */
 interface Face {
-  part: BodyPart;
+  /** The part it belongs to, or the heart's chambers with the walls they share. */
+  parts: BodyPart[];
   solid: Solid | null;
   outlines: Outline[];
   area: number;
   /** Width of the band along its edge, in cm. The skin is plain, with no band. */
   rim: number;
-  /** The points it uses in the merged mesh, and the material it was coloured from. */
+  /** The points it uses in the merged mesh, and the materials it was coloured from. */
   start: number;
   end: number;
-  material: THREE.Material | null;
+  materials: THREE.Material[];
 }
 
 const RIM_CM = 0.25;
@@ -85,6 +87,8 @@ export class BodyCut {
 
   private axis: Axis = 1;
   private faces: Face[] = [];
+  /** For every point of the painted faces: which of its face's parts it belongs to. */
+  private owners: number[] = [];
   private lastCut = '';
 
   constructor() {
@@ -176,10 +180,22 @@ export class BodyCut {
     const v = point.getComponent(planeV(this.axis));
     // Later faces are painted over earlier ones.
     for (let i = this.faces.length - 1; i >= 0; i--) {
-      const { solid, part } = this.faces[i];
-      if (solid && covers(solid, u, v)) return part;
+      const face = this.faces[i];
+      if (face.solid && covers(face.solid, u, v)) return face.parts[this.ownerAt(face, u, v)];
     }
     return null;
+  }
+
+  /** Which of a face's parts this place belongs to: the one that its nearest point came from. */
+  private ownerAt({ start, end }: Face, u: number, v: number): number {
+    const { position } = this.faceMesh.geometry.attributes;
+    let nearest = start;
+    let best = Infinity;
+    for (let i = start; i < end; i++) {
+      const far = (position.getX(i) - u) ** 2 + (position.getY(i) - v) ** 2;
+      if (far < best) [best, nearest] = [far, i];
+    }
+    return this.owners[nearest];
   }
 
   private clip(mesh: THREE.Mesh): void {
@@ -192,13 +208,16 @@ export class BodyCut {
 
   private recut(at: number): void {
     const faces: Face[] = [];
-    const add = (part: BodyPart, solid: Solid | null, outlines: Outline[], area: number, rim: number) =>
-      faces.push({ part, solid, outlines, area, rim, start: 0, end: 0, material: null });
+    const separate = [...this.body.parts.filter((part) => !isHeartChamber(part)), this.skinPart];
+    const chambers = this.body.parts.filter(isHeartChamber);
+    for (const parts of [...separate.map((part) => [part]), chambers]) {
+      const meshes = parts.flatMap((part) => part.meshes);
+      const outlines = cutPart(meshes, this.axis, at, parts.every(isVessel));
+      const add = (solid: Solid | null, drawn: Outline[], area: number, rim: number) =>
+        faces.push({ parts, solid, outlines: drawn, area, rim, start: 0, end: 0, materials: [] });
 
-    for (const part of [...this.body.parts, this.skinPart]) {
-      const outlines = cutPart(part.meshes, this.axis, at);
       for (const solid of findSolids(outlines)) {
-        const edges = [solid.outer, ...solid.holes];
+        const { tissue } = parts[0];
         let area = solid.outer.area;
         let length = solid.outer.length;
         for (const hole of solid.holes) {
@@ -207,24 +226,31 @@ export class BodyCut {
         }
         // Thin parts get a thinner band, so it doesn't stick out on the far
         // side. In a hollow organ the band is the wall, so leave room inside.
-        const room = (area / length) * (part.tissue === 'hollow' ? 0.6 : 1);
-        const rim = part.tissue === 'skin' ? 0 : Math.min(RIM_CM, Math.max(0.02, room));
-        add(part, solid, edges, solid.outer.area, rim);
+        const room = (area / length) * (tissue === 'hollow' ? 0.6 : 1);
+        const rim = tissue === 'skin' ? 0 : Math.min(RIM_CM, Math.max(0.02, room));
+        add(solid, [solid.outer, ...solid.holes], solid.outer.area, rim);
       }
-      for (const line of outlines) if (!line.closed) add(part, null, [line], 0, 0.1);
+      for (const line of outlines) if (!line.closed) add(null, [line], 0, 0.1);
     }
 
     // Parts can overlap a little (a nerve inside a muscle), so paint the largest
     // first and the smallest on top.
     faces.sort((a, b) => b.area - a.area);
     const flat: FlatMesh = { points: [], depths: [], indices: [] };
+    const walls = new WallOwners(chambers, this.axis, at);
     for (const face of faces) {
+      const isShared = face.parts.length > 1;
+      const firstIndex = flat.indices.length;
       face.start = flat.depths.length;
       if (face.solid) addFill(face.solid, flat);
+      walls.addNew(flat, isShared);
+      if (isShared) splitAtBorders(flat, face.start, firstIndex, walls.owners);
       if (face.rim > 0) for (const outline of face.outlines) addRim(outline, face.rim, flat);
+      walls.addNew(flat, isShared);
       face.end = flat.depths.length;
     }
     this.faces = faces;
+    this.owners = walls.owners;
 
     const count = flat.depths.length;
     const positions = new Float32Array(count * 3);
@@ -247,14 +273,14 @@ export class BodyCut {
   private recolour(): void {
     const tint = this.faceMesh.geometry.getAttribute('tint') as THREE.BufferAttribute | undefined;
     if (!tint) return;
-    const color = new THREE.Color();
     for (const face of this.faces) {
-      const material = face.part.meshes[0].material as THREE.MeshStandardMaterial;
-      if (face.material === material) continue;
-      face.material = material;
-      color.copy(material.color).convertLinearToSRGB();
-      const code = TISSUE_CODES[face.part.tissue];
+      const materials = face.parts.map((part) => part.meshes[0].material as THREE.MeshStandardMaterial);
+      if (materials.every((material, i) => material === face.materials[i])) continue;
+      face.materials = materials;
+      const colors = materials.map((material) => material.color.clone().convertLinearToSRGB());
+      const code = TISSUE_CODES[face.parts[0].tissue];
       for (let i = face.start; i < face.end; i++) {
+        const color = colors[this.owners[i]];
         tint.array[i * 4] = color.r * 255;
         tint.array[i * 4 + 1] = color.g * 255;
         tint.array[i * 4 + 2] = color.b * 255;

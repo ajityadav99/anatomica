@@ -51,7 +51,7 @@ Each system can be shown alone or combined with others. The screenshots with ski
 | 3D rendering | Three.js, React Three Fiber, @react-three/drei |
 | State | Zustand |
 | Styling | Tailwind CSS v4, lucide-react icons |
-| Asset pipeline | Node scripts using glTF-Transform and Draco compression; FBX2glTF for FBX to glTF conversion |
+| Asset pipeline | Node scripts using glTF-Transform and Draco compression; FBX2glTF or the three.js FBX loader for FBX to glTF conversion |
 | Hosting | Vercel (fully static, prerendered) |
 
 ## How it works
