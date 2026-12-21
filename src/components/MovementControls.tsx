@@ -38,7 +38,7 @@ function ControlButton({
   return (
     <button
       onClick={onAction}
-      className={`${sz} flex items-center justify-center rounded-lg bg-[#1a2235]/80 border border-[#2a3a50] text-gray-400 hover:text-white hover:bg-[#2a3a50] hover:border-cyan-500/30 transition-all active:scale-95 backdrop-blur-sm`}
+      className={`${sz} flex items-center justify-center rounded-lg bg-[#1a2235]/95 border border-[#2a3a50] text-gray-400 hover:text-white hover:bg-[#2a3a50] hover:border-cyan-500/30 transition-all active:scale-95 backdrop-blur-sm`}
       title={title}
     >
       {children}

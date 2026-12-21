@@ -53,7 +53,7 @@ export default function BloodFlowLegend() {
   ];
 
   return (
-    <div className="absolute bottom-4 left-4 z-20 select-none rounded-lg border border-[#1e293b] bg-[#0d1525]/85 px-3 py-2.5 backdrop-blur-sm shadow-lg">
+    <div className="absolute bottom-4 left-4 z-20 select-none rounded-lg border border-[#1e293b] bg-[#0d1525]/95 px-3 py-2.5 backdrop-blur-sm shadow-lg">
       <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-gray-400">
         Blood flow
       </div>

@@ -1,14 +1,18 @@
 'use client';
 
+import { useAnatomyStore } from '@/store/useAnatomyStore';
+import { currentLook } from '@/lib/backgrounds';
+
 /**
  * Medical studio-style PBR lighting setup.
  * Three directional lights + ambient for even, professional illumination.
  */
 export default function SceneLighting() {
+  const { ambient } = useAnatomyStore(currentLook);
   return (
     <>
       {/* Ambient fill light */}
-      <ambientLight intensity={0.4} color="#b8c9e0" />
+      <ambientLight intensity={ambient} color="#b8c9e0" />
 
       {/* Key light (front-right, slightly above) */}
       <directionalLight

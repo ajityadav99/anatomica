@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { Background } from '@/lib/backgrounds';
 import { spreadScopes } from '@/lib/bodySpread';
 import type { CutPlane } from '@/lib/cutPlanes';
 import { showing } from '@/lib/showStructure';
@@ -176,6 +177,10 @@ export interface AnatomyState {
   setCameraPreset: (key: string | null) => void;
   resetView: boolean;
   triggerResetView: () => void;
+
+  // Background of the 3D view
+  background: Background;
+  toggleBackground: () => void;
 
   // ─── Cross-section and explode views (one at a time) ────────────
   showCrossSections: boolean;
@@ -1022,6 +1027,9 @@ export const useAnatomyStore = create<AnatomyState>((set) => ({
   setCameraPreset: (key) => set({ activeCameraPreset: key }),
   resetView: false,
   triggerResetView: () => set({ resetView: true, activeCameraPreset: '9', ...WHOLE }),
+
+  background: 'dark',
+  toggleBackground: () => set((s) => ({ background: s.background === 'dark' ? 'white' : 'dark' })),
 
   ...WHOLE,
   // Both views move the camera themselves, so a camera move under way gives up.

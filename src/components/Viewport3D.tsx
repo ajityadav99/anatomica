@@ -27,15 +27,19 @@ import ArticularSystem from './ArticularSystem';
 import FasciaSystem from './FasciaSystem';
 import BodyViews from './BodyViews';
 import ModelErrorBoundary from './ModelErrorBoundary';
+import { useAnatomyStore } from '@/store/useAnatomyStore';
+import { currentLook } from '@/lib/backgrounds';
 
 /**
  * Main 3D viewport — renders the Three.js scene with lighting, camera, and models.
  * Includes environment map for realistic glass/translucent material reflections.
  */
 export default function Viewport3D() {
+  const look = useAnatomyStore(currentLook);
+  const xrayMode = useAnatomyStore((s) => s.xrayMode);
   // "isolate" keeps the labels in the 3D scene behind the panels and the search label.
   return (
-    <div className="isolate w-full h-full bg-gradient-to-b from-[#0a0e1a] via-[#0d1525] to-[#060a12]">
+    <div className={`isolate w-full h-full ${look.page}`}>
       <Canvas
         camera={{
           position: [0, 0, 280],
@@ -47,7 +51,7 @@ export default function Viewport3D() {
         gl={{
           antialias: true,
           toneMapping: 3, // ACESFilmicToneMapping
-          toneMappingExposure: 1.2,
+          toneMappingExposure: xrayMode ? look.xrayExposure : look.exposure,
         }}
         dpr={[1, 2]}
       >
@@ -149,11 +153,11 @@ export default function Viewport3D() {
               scene never depends on a third-party CDN; wrapped so a failed
               download only drops reflections instead of blanking the scene. */}
           <ModelErrorBoundary name="Environment">
-            <Environment files="/hdri/potsdamer_platz_1k.hdr" environmentIntensity={0.3} />
+            <Environment files="/hdri/potsdamer_platz_1k.hdr" environmentIntensity={look.reflections} />
           </ModelErrorBoundary>
 
           {/* Fog for depth atmosphere */}
-          <fog attach="fog" args={['#0a0e1a', 400, 700]} />
+          <fog attach="fog" args={[look.fog, 400, 700]} />
         </Suspense>
       </Canvas>
     </div>

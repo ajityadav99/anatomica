@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
+import { rememberBackground } from '@/lib/backgrounds';
 import Sidebar from './Sidebar';
 import Toolbar from './Toolbar';
 import MovementControls from './MovementControls';
@@ -113,6 +114,10 @@ const Viewport3D = dynamic(() => import('./Viewport3D'), {
 
 export default function AnatomicaApp() {
   useLearnProgressPersistence();
+  // Bring back the last background, and keep the next change
+  useEffect(() => {
+    return rememberBackground(useAnatomyStore);
+  }, []);
 
   // Render the interactive shell only after the component has mounted on the
   // client. The server render and the first client render both produce the

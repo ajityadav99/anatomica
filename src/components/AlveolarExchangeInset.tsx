@@ -416,7 +416,7 @@ function chipStyle(accent: string): CSSProperties {
   return {
     padding: '1px 6px',
     borderRadius: 10,
-    background: `${accent}22`,
+    background: 'rgba(13,21,37,0.85)', // dark, so it reads on both backgrounds
     border: `1px solid ${accent}`,
     color: accent,
     fontSize: 10,

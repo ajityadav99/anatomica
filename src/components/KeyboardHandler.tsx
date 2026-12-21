@@ -14,6 +14,7 @@ import { useAnatomyStore, CAMERA_PRESETS } from '@/store/useAnatomyStore';
  *   X - Toggle X-ray mode
  *   C - Cross-section on/off
  *   V - Explode view on/off
+ *   B - White or dark background
  *   [ / ] - Decrease / Increase skin opacity
  *   ? or / - Toggle shortcuts help
  *   Escape - Close panels / deselect bone / leave the cross-section or explode view /
@@ -38,6 +39,7 @@ export default function KeyboardHandler() {
   const setShowCrossSections = useAnatomyStore((s) => s.setShowCrossSections);
   const explodeMode = useAnatomyStore((s) => s.explodeMode);
   const setExplodeMode = useAnatomyStore((s) => s.setExplodeMode);
+  const toggleBackground = useAnatomyStore((s) => s.toggleBackground);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -90,6 +92,11 @@ export default function KeyboardHandler() {
         setExplodeMode(!explodeMode);
         return;
       }
+      if (key === 'b') {
+        e.preventDefault();
+        toggleBackground();
+        return;
+      }
 
       // Shortcuts help
       if (key === '?' || (key === '/' && !e.shiftKey)) {
@@ -130,7 +137,7 @@ export default function KeyboardHandler() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [setCameraPreset, triggerResetView, toggleGender, toggleXrayMode, showShortcutsHelp, setShowShortcutsHelp, selectedBoneId, setSelectedBoneId, setShowBoneInfoPanel, skinOpacity, setSkinOpacity, found, clearFound, showCrossSections, setShowCrossSections, explodeMode, setExplodeMode]);
+  }, [setCameraPreset, triggerResetView, toggleGender, toggleXrayMode, showShortcutsHelp, setShowShortcutsHelp, selectedBoneId, setSelectedBoneId, setShowBoneInfoPanel, skinOpacity, setSkinOpacity, found, clearFound, showCrossSections, setShowCrossSections, explodeMode, setExplodeMode, toggleBackground]);
 
   return null;
 }

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { useFrame, ThreeEvent } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import { useAnatomyStore } from '@/store/useAnatomyStore';
+import { currentLook } from '@/lib/backgrounds';
 import { resizePart } from '@/lib/partLooks';
 import { usePulse } from '@/lib/useParts';
 import {
@@ -661,16 +662,12 @@ function SampleCallout({ blockTopY }: CalloutProps) {
     ]);
     return new THREE.TubeGeometry(path, 48, 0.25, 6, false);
   }, [blockTopY]);
-  const material = useMemo(
-    () =>
-      new THREE.MeshBasicMaterial({
-        color: '#7dd3fc', // sky-300, subtle UI accent
-        transparent: true,
-        opacity: 0.45,
-      }),
-    [],
+  const { pointer } = useAnatomyStore(currentLook);
+  return (
+    <mesh geometry={geometry} renderOrder={20}>
+      <meshBasicMaterial color={pointer} transparent opacity={0.45} />
+    </mesh>
   );
-  return <mesh geometry={geometry} material={material} renderOrder={20} />;
 }
 
 // ─── SCENE WRAPPER ──────────────────────────────────────────────────

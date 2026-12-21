@@ -16,6 +16,7 @@ import {
   Utensils,
   Sparkles,
   GraduationCap,
+  Sun,
 } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import SearchBox from './SearchBox';
@@ -34,6 +35,8 @@ export default function Toolbar() {
   const setShowCrossSections = useAnatomyStore((s) => s.setShowCrossSections);
   const explodeMode = useAnatomyStore((s) => s.explodeMode);
   const setExplodeMode = useAnatomyStore((s) => s.setExplodeMode);
+  const background = useAnatomyStore((s) => s.background);
+  const toggleBackground = useAnatomyStore((s) => s.toggleBackground);
   const showShortcutsHelp = useAnatomyStore((s) => s.showShortcutsHelp);
   const setShowShortcutsHelp = useAnatomyStore((s) => s.setShowShortcutsHelp);
   const xrayMode = useAnatomyStore((s) => s.xrayMode);
@@ -111,7 +114,7 @@ export default function Toolbar() {
 
   return (
     // On top of the panels below, so its menus can open over them.
-    <div className="h-14 bg-[#111827]/95 backdrop-blur-sm border-b border-[#1e293b] flex items-center px-4 gap-2 whitespace-nowrap z-60">
+    <div className="h-14 bg-[#111827]/95 backdrop-blur-sm border-b border-[#1e293b] flex items-center px-4 gap-1.5 whitespace-nowrap z-60">
       {/* Logo */}
       <div className="flex items-center mr-4">
         <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white font-bold text-sm">
@@ -397,6 +400,20 @@ export default function Toolbar() {
         aria-pressed={explodeMode}
       >
         <Expand size={16} />
+      </button>
+
+      {/* White or dark background behind the body */}
+      <button
+        onClick={toggleBackground}
+        className={`p-2 rounded-lg transition-colors ${
+          background === 'white'
+            ? 'text-cyan-400 bg-cyan-500/10 border border-cyan-500/20'
+            : 'text-gray-500 hover:text-gray-300 hover:bg-[#1e293b]'
+        }`}
+        title="White background (B)"
+        aria-pressed={background === 'white'}
+      >
+        <Sun size={16} />
       </button>
 
       <div className="h-8 w-px bg-[#1e293b] mx-1" />

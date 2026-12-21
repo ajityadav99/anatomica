@@ -8,6 +8,7 @@ import { BodyCut } from '@/lib/bodyCut';
 import { fitDistance, type CameraGuide, type OrbitLike } from '@/lib/cameraGuide';
 import { CUT_PLANES, cutPosition, type CutPlane } from '@/lib/cutPlanes';
 import { planeU, planeV } from '@/lib/meshSection';
+import { currentLook } from '@/lib/backgrounds';
 
 /**
  * Cross-section view: slices the body with one of the three anatomical planes.
@@ -105,9 +106,10 @@ function PlaneFrame({ plane }: { plane: CutPlane }) {
     ]);
   }, [plane]);
   useEffect(() => () => geometry.dispose(), [geometry]);
+  const { cut } = useAnatomyStore(currentLook);
   return (
     <lineLoop geometry={geometry}>
-      <lineBasicMaterial color="#22d3ee" transparent opacity={0.45} />
+      <lineBasicMaterial color={cut} transparent opacity={0.45} />
     </lineLoop>
   );
 }
@@ -187,7 +189,8 @@ function PlaneHandle({ plane, draggingRef }: { plane: CutPlane; draggingRef: Ref
     setHeld(true);
   };
 
-  const color = held ? '#a5f3fc' : '#22d3ee';
+  const { cut, cutHeld } = useAnatomyStore(currentLook);
+  const color = held ? cutHeld : cut;
   return (
     <group
       ref={ref}

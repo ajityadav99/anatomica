@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { useLoader, useFrame } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useAnatomyStore, SKIN_MAX_OPACITY } from '@/store/useAnatomyStore';
+import { currentLook } from '@/lib/backgrounds';
 import { SKIN_GROUP } from '@/lib/bodyParts';
 import { attachDracoLoader } from './dracoLoader';
 import { AT_SCALE, AT_POSITION } from './anatomicaTransforms';
@@ -306,11 +307,12 @@ function SkinModel({
     // Thickness: thinner when more opaque (less internal refraction)
     glass.thickness = 3.5 * Math.max(0.1, 1 - t * 0.8);
 
-    // Colour stays cool grey throughout, just slightly warmer at high opacity
+    // The colour suits the background, and gets slightly warmer at high opacity
+    const [r, g, b] = currentLook(useAnatomyStore.getState()).skin;
     glass.color.setRGB(
-      0.78 + t * 0.04,   // very subtle warm shift
-      0.80 + t * 0.02,
-      0.82 - t * 0.02,
+      r + t * 0.04,   // very subtle warm shift
+      g + t * 0.02,
+      b - t * 0.02,
     );
 
     glass.roughness = 0.7 + t * 0.15;
@@ -445,6 +447,7 @@ function useModelStatus(gender: 'male' | 'female'): ModelStatus {
 export default function HumanSilhouette() {
   const gender = useAnatomyStore((s) => s.gender);
   const explodeMode = useAnatomyStore((s) => s.explodeMode);
+  const { floor } = useAnatomyStore(currentLook);
   const maleStatus = useModelStatus('male');
   const femaleStatus = useModelStatus('female');
 
@@ -484,7 +487,7 @@ export default function HumanSilhouette() {
 
       {/* Ground grid (the parts spread down through it in the explode view) */}
       <gridHelper
-        args={[200, 20, '#1a3a5c', '#0d1f33']}
+        args={[200, 20, ...floor]}
         position={[0, feetY, 0]}
         visible={!explodeMode}
       />
